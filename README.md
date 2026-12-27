@@ -2,7 +2,7 @@
 
 The list of products that `vapor`, Vaporsoft's package manager, can install: what each one is, where its files are, and the SHA-256 of each.
 
-[SPEC.md](SPEC.md) is the standard: every field and every rule. [docs/decisions.md](docs/decisions.md) says why it is the way it is, and [docs/releases.md](docs/releases.md) is the plan for adding releases by themselves.
+[SPEC.md](SPEC.md) is the standard: every field and every rule. [docs/decisions.md](docs/decisions.md) says why it is the way it is, [docs/web-apps.md](docs/web-apps.md) what browsers allow, and [docs/releases.md](docs/releases.md) is the plan for adding releases by themselves.
 
 The products are in [packages/](packages): nfty, crispr, Akira, the design system, the themes and Kata.
 

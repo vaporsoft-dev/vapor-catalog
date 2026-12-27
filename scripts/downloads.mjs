@@ -1,6 +1,7 @@
-// npm run check:downloads [-- --since <commit>]: downloads what the version
-// files name and compares it with them: size, SHA-256, what is in the archive,
-// and that each package is on its registry. With --since, only new versions.
+// npm run check:downloads [-- --since <commit>]: downloads what the catalog
+// names and compares it: the size, SHA-256 and contents of each archive, that
+// each package is on its registry, and that each web app can be installed.
+// With --since, only what is new.
 import { createHash } from 'node:crypto';
 import { createWriteStream, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -101,6 +102,33 @@ export async function packageProblems({ registry, name }, version, get = fetch) 
   return found ? [] : [`has no version ${version} on ${registry}`];
 }
 
+/** Why browsers would not install a web app, by the rules of the Web Install API, or under another id. */
+export async function pwaProblems({ manifest: address, id }, get = fetch) {
+  const isJson = (type) => /^(application|text)\/([a-z0-9.+-]+\+)?json\s*(;|$)/i.test(type ?? '');
+  const response = await get(address, { redirect: 'manual' });
+  if (response.status !== 200) return [`the manifest answers ${response.status}, and must answer at this very address`];
+  const problems = [];
+  if (!isJson(response.headers.get('content-type'))) problems.push(`the manifest is sent as ${response.headers.get('content-type')}, not as JSON`);
+  let manifest;
+  try { manifest = JSON.parse(await response.text()); } catch { return [...problems, 'the manifest is not JSON']; }
+  if (!manifest.name && !manifest.short_name) problems.push('the manifest has no name');
+  if (!URL.canParse(manifest.start_url ?? 'http://', address)) return [...problems, 'the manifest has no start_url'];
+  const start = new URL(manifest.start_url, address);
+  if (start.origin !== new URL(address).origin) problems.push('start_url is on another site than the manifest');
+  // As in the manifest standard: the id is an address on the site of start_url, without a #.
+  let found = URL.canParse(manifest.id ?? '', start.origin) && manifest.id ? new URL(manifest.id, start.origin) : start;
+  if (found.origin !== start.origin) found = start;
+  found.hash = '';
+  if (found.href !== id) problems.push(`browsers know it as ${found.href}, not ${id}`);
+  const modes = [manifest.display, ...(manifest.display_override ?? [])];
+  if (!modes.some((mode) => ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].includes(mode))) problems.push('it has no window of its own: display must be standalone, minimal-ui or fullscreen');
+  const icon = manifest.icons?.find(({ src, purpose }) => src && (purpose ?? 'any').split(' ').includes('any'));
+  if (!icon) return [...problems, 'the manifest has no icon for any purpose'];
+  const picture = await get(new URL(icon.src, address).href);
+  if (!picture.ok || !picture.headers.get('content-type')?.startsWith('image/')) problems.push(`the icon ${icon.src} is not a picture (${picture.status})`);
+  return problems;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const since = process.argv.indexOf('--since');
   const only = since < 0 ? null : new Set(changes(process.argv[since + 1]).map(([, path]) => path));
@@ -113,15 +141,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`${found.length ? 'FAIL' : 'ok  '} ${what}`);
     for (const text of found) console.error(`     ${text}`);
   };
+  /** Runs a check, and counts a connection that fails as a problem. */
+  const attempt = (check) => check.catch((error) => [`can't be reached: ${error.cause?.message ?? error.message}`]);
+  for (const { id, about } of products) {
+    const path = `packages/${id}/about.json`;
+    if (about.pwa && (!only || only.has(path))) report(`${path} web app`, await attempt(pwaProblems(about.pwa)));
+  }
   for (const { path, data } of products.flatMap((p) => p.versions)) {
     if (only && !only.has(path)) continue;
     for (const [target, download] of Object.entries(data.downloads ?? {})) {
       const file = join(folder, 'download');
-      const found = await fetchProblems(download, file);
+      const found = await attempt(fetchProblems(download, file));
       report(`${path} ${target}`, found.length ? found : await fileProblems(file, target, download, data));
       rmSync(file, { force: true });
     }
-    for (const item of data.packages ?? []) report(`${path} ${item.registry} ${item.name}`, await packageProblems(item, data.version));
+    for (const item of data.packages ?? []) report(`${path} ${item.registry} ${item.name}`, await attempt(packageProblems(item, data.version)));
   }
   rmSync(folder, { recursive: true });
   if (failed) process.exit(1);

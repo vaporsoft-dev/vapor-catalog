@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { crc32 } from 'node:zlib';
 import { create } from 'tar';
-import { fetchProblems, fileProblems, packageProblems } from '../scripts/downloads.mjs';
+import { fetchProblems, fileProblems, packageProblems, pwaProblems } from '../scripts/downloads.mjs';
 
 function folder(t) {
   const path = mkdtempSync(join(tmpdir(), 'catalog-test-'));
@@ -101,3 +101,33 @@ test('a package must be on its registry under the same version', async () => {
   assert.match((await packageProblems({ registry: 'npm', name: 'b' }, 'constructor', npm))[0], /has no version/);
   assert.match((await packageProblems({ registry: 'npm', name: 'b' }, '1.0.0', async () => new Response('', { status: 404 })))[0], /is not on npm/);
 });
+
+// The manifest of Kata, as it was on December 27, 2026, without what the check doesn't read.
+const kata = {
+  name: 'Kata', start_url: '/', display: 'standalone', scope: '/', id: '/',
+  icons: [{ src: 'kata-icon.svg', sizes: 'any', type: 'image/svg+xml' }, { src: 'kata-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }]
+};
+const pwa = { manifest: 'https://kata.vaporsoft.dev/manifest.webmanifest', id: 'https://kata.vaporsoft.dev/' };
+async function webProblems(change = {}, { type = 'application/manifest+json', status = 200, body, icon = 'image/svg+xml' } = {}) {
+  const get = async (url) => url === pwa.manifest
+    ? new Response(body ?? JSON.stringify({ ...kata, ...change }), { status, headers: { 'content-type': type } })
+    : new Response(url === 'https://kata.vaporsoft.dev/kata-icon.svg' ? '<svg/>' : '', { status: url.endsWith('kata-icon.svg') ? 200 : 404, headers: { 'content-type': icon } });
+  return (await pwaProblems(pwa, get)).join('\n');
+}
+test('a web app that browsers can install passes', async () => {
+  assert.equal(await webProblems(), '');
+  assert.equal(await webProblems({ id: undefined }), '');
+  assert.equal(await webProblems({}, { type: 'application/json; charset=utf-8' }), '');
+});
+for (const [name, change, expected, answer] of [
+  ['has moved', {}, /answers 301/, { status: 301 }],
+  ['has a manifest that is a web page', {}, /sent as text\/html, not as JSON\n.*not JSON/, { type: 'text/html', body: '<html>' }],
+  ['has no name', { name: '' }, /no name/],
+  ['has no start_url', { start_url: undefined }, /no start_url/],
+  ['starts on another site', { start_url: 'https://evil.example/' }, /start_url is on another site/],
+  ['goes by another id', { id: '/v2' }, /know it as https:\/\/kata\.vaporsoft\.dev\/v2, not/],
+  ['has no id and starts elsewhere', { id: undefined, start_url: '/?from=app#top' }, /know it as https:\/\/kata\.vaporsoft\.dev\/\?from=app, not/],
+  ['opens in a browser tab', { display: 'browser' }, /no window of its own/],
+  ['has only a maskable icon', { icons: [kata.icons[1]] }, /no icon for any purpose/],
+  ['has an icon that is missing', { icons: [{ src: 'gone.png' }] }, /gone\.png is not a picture/]
+]) test(`refuses a web app that ${name}`, async () => assert.match(await webProblems(change, answer), expected));

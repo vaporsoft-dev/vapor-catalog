@@ -29,6 +29,8 @@ function broken(t, change) {
 test('the catalog follows the standard', () => assert.deepEqual(readCatalog('.').problems, []));
 test('the catalog the tests break is good to begin with', (t) => assert.deepEqual(broken(t, () => {}), []));
 
+test('a web product that can only be opened is fine too', (t) => assert.deepEqual(broken(t, (file) => file('packages/site/about.json').edit((d) => { delete d.pwa; })), []));
+
 const TOOL = 'packages/tool/1.2.0.json';
 const ABOUT = 'packages/tool/about.json';
 const LIB = 'packages/lib/0.3.0-beta.2.json';
@@ -67,6 +69,11 @@ const cases = {
   'an app with a url': [edit(ABOUT, (d) => { d.url = 'https://example.com'; }), /url boolean schema is false/],
   'a web product without a url': [edit(SITE, (d) => { delete d.url; }), /required property 'url'/],
   'a web product with a version': [(f) => f('packages/site/1.0.0.json').write('{}'), /a web product has no versions/],
+  'an app that is also a web app': [edit(ABOUT, (d) => { d.pwa = { manifest: 'https://example.com/m.json', id: 'https://example.com/' }; }), /pwa boolean schema is false/],
+  'a web app without its id': [edit(SITE, (d) => { delete d.pwa.id; }), /pwa must have required property 'id'/],
+  'a web app of another site': [edit(SITE, (d) => { d.pwa.manifest = 'https://evil.example/app.webmanifest'; }), /pwa > manifest is on another site/],
+  'a web app id the browser writes another way': [edit(SITE, (d) => { d.pwa.id = 'https://example.com'; }), /pwa > id must be written as the browser writes it.*https:\/\/example\.com\/$/],
+  'a web app id with a #': [edit(SITE, (d) => { d.pwa.id = 'https://example.com/#top'; }), /without a #: https:\/\/example\.com\/$/],
   'a pulled version that is not there': [edit(ABOUT, (d) => { d.pulled = { '9.9.9': 'Gone' }; }), /pulled names 9\.9\.9/],
   'a pulled version without a reason': [edit(ABOUT, (d) => { d.pulled = { '1.2.0': '' }; }), /pulled > 1\.2\.0 must NOT have fewer/],
   'an app without a version': [(f) => { f(TOOL).remove(); f('packages/tool/1.10.0.json').remove(); }, /has no version/],

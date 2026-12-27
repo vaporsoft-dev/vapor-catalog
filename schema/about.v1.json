@@ -38,7 +38,7 @@
         "theme",
         "web"
       ],
-      "description": "app: vapor installs it on the computer. library: vapor adds it to the project you are in. theme: vapor installs it into an editor. web: vapor opens it in the browser."
+      "description": "app: vapor installs it on the computer. library: vapor adds it to the project you are in. theme: vapor installs it into an editor. web: vapor has the browser install it as an app if it can be, and opens it otherwise."
     },
     "name": {
       "type": "string",
@@ -97,6 +97,35 @@
       "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
       "description": "Only for kind web, and needed there: the page that opens."
     },
+    "pwa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest",
+        "id"
+      ],
+      "description": "Only for kind web: the site can be installed as an app. Leave it out if it can only be opened.",
+      "properties": {
+        "manifest": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+          "description": "The address of its web app manifest.",
+          "examples": [
+            "https://kata.vaporsoft.dev/manifest.webmanifest"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+          "description": "What the browser knows the app by: the id of the manifest as a whole address, or its start_url if it has no id. It never changes.",
+          "examples": [
+            "https://kata.vaporsoft.dev/"
+          ]
+        }
+      }
+    },
     "pulled": {
       "type": "object",
       "minProperties": 1,
@@ -139,7 +168,8 @@
   },
   "else": {
     "properties": {
-      "url": false
+      "url": false,
+      "pwa": false
     }
   }
 }

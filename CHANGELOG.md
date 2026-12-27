@@ -6,10 +6,10 @@ Versions count the standard, the schemas and the checks. Adding a product or a n
 
 The first standard, format 1.
 
-- **SPEC.md:** the layout, every field, the four kinds, which version people get, bad versions, several catalogs, what a client must refuse, and how the format changes.
+- **SPEC.md:** the layout, every field, the four kinds, how web apps are installed, which version people get, bad versions, several catalogs, what a client must refuse, and how the format changes.
 - **Schemas** for `catalog.json`, `about.json` and the version files of apps, libraries and themes, with hints for editors.
 - **The first six products:** nfty, crispr, Akira, the design system, the themes and Kata.
-- **Checks:** the files, that published versions never change, and that downloads and packages are what the files say. CI runs them on every pull request, and all downloads once a week.
+- **Checks:** the files, that published versions never change, and that downloads, packages and web apps are what the files say. CI runs them on every pull request, and all downloads once a week.
 
 ## 0.0.0-alpha
 

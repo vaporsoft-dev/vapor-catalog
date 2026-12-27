@@ -72,6 +72,15 @@ export function readCatalog(root) {
     if (!about) continue;
     if (about.id !== id) problems.push(`${at}/about.json: id is ${about.id}, but the folder is ${id}`);
 
+    if (about.pwa) {
+      const { origin } = new URL(about.url);
+      for (const [field, value] of Object.entries(about.pwa)) {
+        if (new URL(value).origin !== origin) problems.push(`${at}/about.json: pwa > ${field} is on another site than url`);
+      }
+      const { href, hash } = new URL(about.pwa.id);
+      if (href !== about.pwa.id || hash) problems.push(`${at}/about.json: pwa > id must be written as the browser writes it, without a #: ${href.replace(hash, '')}`);
+    }
+
     const versions = [];
     for (const file of readdirSync(join(root, at), { withFileTypes: true })) {
       if (file.name === 'about.json') continue;

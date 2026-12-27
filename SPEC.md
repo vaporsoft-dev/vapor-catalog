@@ -50,6 +50,7 @@ Every file starts with the same two fields:
 | `repo` | | Where the source is. |
 | `homepage` | | Where to read more. |
 | `url` | `web` only, required there | The page that opens. |
+| `pwa` | `web` only | The site can be installed as an app. See [Web apps](#web-apps). |
 | `pulled` | not for `web` | Bad versions, each with the reason. See [Pulling a bad version](#pulling-a-bad-version). |
 
 ## Kinds
@@ -59,7 +60,7 @@ Every file starts with the same two fields:
 | `app` | Downloads it and puts it in the person's own folder | `downloads` for each platform, `commands`, `shortcuts`, `keep` |
 | `library` | Adds it to the project you are in, through `dotnet` or `npm` | `packages` |
 | `theme` | Installs it into the editor | `downloads` for each editor |
-| `web` | Opens its page in the browser | It has none: whoever opens the page has the newest |
+| `web` | Has the browser install it as an app, or opens its page if it can't be installed | It has none: the site always has the newest |
 
 A product has one kind. Something that is both an app and a library gets two ids.
 
@@ -151,6 +152,42 @@ A client looks at the project it is in: a .NET project takes `nuget`, a `package
 
 The key is the editor, and `vscode` is the only one in format 1. The download has `url`, `sha256` and `size`, and the file is a `.vsix`. A client checks the file and hands it to the editor's own command line.
 
+### Web apps
+
+A `web` product has no version files. Its site always serves the newest, and everything about it is in `about.json`. One that can be installed as an app says so with `pwa`:
+
+```json
+"url": "https://kata.vaporsoft.dev/",
+"pwa": {
+  "manifest": "https://kata.vaporsoft.dev/manifest.webmanifest",
+  "id": "https://kata.vaporsoft.dev/"
+}
+```
+
+| Field | | What it is |
+| --- | --- | --- |
+| `manifest` | required | The address of its web app manifest, which answers there without sending the browser on. |
+| `id` | required | What the browser knows the app by: the manifest's `id` as a whole address, or its `start_url` when it has none, without a `#` part. It never changes, or browsers see another app. |
+
+Both are on the same site as `url`. Without `pwa`, a client opens `url` and that is all.
+
+**The browser installs a web app, and always asks the person first.** No browser lets another program skip that, other than through administrator policy, which this standard rules out. So a client gets the person to the browser's own question:
+
+1. **Is it there already?** Then say in which browser, and stop.
+2. **Pick the browser.** The person's own, if it can install web apps: Chrome, Edge and others built on Chromium, or Safari 17 or later on a Mac. If it can't, offer one on the computer that can. If there is none, open `url`, and say that it was opened and not installed.
+3. **Open `url` there** and print what to press, in the words of that browser. Instead, a client may open a page of its own that has the browser's `<install>` button, with `manifest` and `id` in it.
+4. **Wait** until the app shows up on the computer, and only then say that it is installed. If it doesn't, say so and fail.
+
+With nobody at a screen, as over SSH or in a build, a client refuses.
+
+| | What it means for an installed web app |
+| --- | --- |
+| list | Shows it as a web app with its browser, and no version. The person can remove it in the browser at any time, so a client looks on the computer each time and keeps no record of its own. Where it can't tell, as with Safari, it says so. |
+| upgrade | Nothing to do: the site and the browser keep it up to date. Asking for one version, or to roll back, is refused. |
+| remove | The browser removes it, and asks first. On Windows a client starts the browser's own uninstall entry; elsewhere it says where to press. The browser asks whether the app's data goes too. A client never deletes the browser's files itself. |
+
+A client never makes a shortcut of its own and calls that installed. [docs/web-apps.md](docs/web-apps.md) has what each browser does, and how to tell whether an app is there.
+
 ## Versions
 
 Versions follow [Semantic Versioning 2.0.0](https://semver.org), with two limits: letters are lowercase, because Windows sees `1.0.0-Beta.json` and `1.0.0-beta.json` as one file, and there is no `+` part, because two versions that differ only there have no order. The whole text must match:
@@ -216,7 +253,7 @@ A catalog can come from anyone, so a client never trusts that somebody else has 
 
 **In the files**
 - A `format` it doesn't know, a field it doesn't know, a required field that is missing, a name that is there twice, or a value that the schema doesn't allow.
-- An `id` that isn't its folder, or a `version` that isn't its file name.
+- An `id` that isn't its folder, a `version` that isn't its file name, or a `pwa` on another site than `url`.
 - Control characters and characters that turn text around, in anything it prints. They can repaint a terminal.
 - A version it already has whose file now holds another hash. A published version never changes, so this is a warning sign, and a client says so.
 
@@ -237,6 +274,7 @@ A client unpacks beside the version that is in use and switches over only when a
 - A program that ends in `.exe`, `.com`, `.cmd`, `.bat`, `.ps1`, `.vbs`, `.js` or `.sh`, in any capitals.
 - A command that another product already has, or that would hide one that is already on the computer, until the person says yes. `vapor` and `vaporsoft` are never given away.
 - Asking for administrator rights.
+- Installing a web app by any way that skips the browser's question: administrator policy, a debugging connection, or writing the browser's files.
 - Handing a package name to `dotnet`, `npm` or an editor through a shell. Each goes as its own argument.
 
 In .NET 10, `JsonSerializerOptions.Strict` refuses unknown fields, missing ones and names that are there twice. With source generation, set its options one by one.

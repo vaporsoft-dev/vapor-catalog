@@ -9,5 +9,9 @@
   "license": "MIT",
   "repo": "https://github.com/corderro-artz/kata",
   "homepage": "https://www.vaporsoft.dev/kata/",
-  "url": "https://kata.vaporsoft.dev/"
+  "url": "https://kata.vaporsoft.dev/",
+  "pwa": {
+    "manifest": "https://kata.vaporsoft.dev/manifest.webmanifest",
+    "id": "https://kata.vaporsoft.dev/"
+  }
 }

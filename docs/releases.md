@@ -33,7 +33,7 @@ A request only says "look now". Its contents are never used, so a leaked token c
 1. **Find the newest version.**
    - `app` and `theme`: the releases of `repo`, leaving out drafts. The tag without its `v` is the version.
    - `library`: the newest version that all of its packages have on NuGet or npm. A release can be on GitHub before its packages are there, so the next run tries again.
-   - `web`: nothing to do.
+   - `web`: nothing to do. The weekly check sees whether a web app can still be installed.
 2. **Stop if it is there**, or if it is older than the newest version file.
 3. **Write the file.** Copy the newest version file and replace the old version with the new one in `version`, each `url` and each `folder`. That fits every product today, because their file names differ only in the version.
 4. **Fill in `size` and `sha256`** from the downloaded file, and compare the hash with the `digest` that GitHub gives for it.
