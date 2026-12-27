@@ -10,6 +10,7 @@ The first standard, format 1.
 - **Schemas** for `catalog.json`, `about.json` and the version files of apps, libraries and themes, with hints for editors.
 - **The first six products:** nfty, crispr, Akira, the design system, the themes and Kata.
 - **Checks:** the files, that published versions never change, and that downloads, packages and web apps are what the files say. CI runs them on every pull request, and all downloads once a week.
+- **docs/design.md:** the design of `vapor` itself, its commands and its code. Nothing of it is built yet.
 
 ## 0.0.0-alpha
 

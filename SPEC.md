@@ -142,6 +142,8 @@ The packages are on the registry under the same version as the file. The registr
 
 A client looks at the project it is in: a .NET project takes `nuget`, a `package.json` takes `npm`. If one package is left, it adds that one. If several are, it asks which, by their `for`, and takes more than one. It never picks by the computer it runs on, because an app built on Windows may run on Linux. It adds the exact version that the catalog names.
 
+A client calls `npm` with `--ignore-scripts`. npm before version 12 runs packages' install scripts by default, and nothing from a product may run during an install.
+
 ### Themes
 
 ```json
@@ -243,7 +245,10 @@ Never use the number again. Taking an entry out of `pulled` makes the version av
 
 A client reads a catalog in one request, as a `.tar.gz` of its folder. `owner/repo` means the archive that GitHub makes of the repository's default branch, and any other https address of a `.tar.gz` works too. The client reads `catalog.json` and `packages/*/*.json` from it, ignores the rest, and keeps the `ETag` so it downloads the archive again only after a change.
 
+The archive has limits too, because a catalog can come from anyone: 64 MB unpacked and 20,000 entries, counted as they are read. The files a client takes from it follow the same rules on paths and links as a product's: see [What a client must refuse](#what-a-client-must-refuse).
+
 - **Names:** each source goes by the `name` in its `catalog.json`. When that name is taken, the person picks another one while adding it. No other source can be called `vaporsoft`.
+- **vapor itself:** only the `vaporsoft` catalog may list a product with the id `vapor` or `vaporsoft`. A client leaves it out of any other.
 - **Clashes:** `nfty` means the one in `vaporsoft`, if there is one. If only one other source has it, it means that one. If several do, a client asks for `source/nfty`, which always works.
 - **Staying put:** an installed product remembers its source, and upgrades only ever come from there. A product with the same name that turns up elsewhere never replaces it.
 
@@ -275,7 +280,7 @@ A client unpacks beside the version that is in use and switches over only when a
 - A command that another product already has, or that would hide one that is already on the computer, until the person says yes. `vapor` and `vaporsoft` are never given away.
 - Asking for administrator rights.
 - Installing a web app by any way that skips the browser's question: administrator policy, a debugging connection, or writing the browser's files.
-- Handing a package name to `dotnet`, `npm` or an editor through a shell. Each goes as its own argument.
+- Handing a package name to `dotnet`, `npm` or an editor through a shell. Each goes as its own argument. On Windows, `npm` and `code` are `.cmd` files, which Windows always runs through its shell, so a client gives a `.cmd` file only arguments made of letters, digits and `@ / . _ -`, and refuses any other.
 
 In .NET 10, `JsonSerializerOptions.Strict` refuses unknown fields, missing ones and names that are there twice. With source generation, set its options one by one.
 
@@ -292,6 +297,7 @@ The hashes catch a file that was swapped or damaged after it was listed. They do
 - **Old files stay as they are.** Published version files are never converted, so a client reads every format there has been.
 - **An old client** leaves out what it doesn't know and keeps working. It skips a version in a newer format and says that a newer `vapor` can install it. It skips a product whose `about.json` is newer. If `catalog.json` is newer, it stops and asks for an update.
 - **`about.json` and `catalog.json`** stay on the lowest number that can say what they say, so old clients keep seeing the product.
+- **The files of `vapor` itself** stay on format 1 for good, its version files too. An old `vapor` skips a format it doesn't know, so in a newer one it could never find its own update.
 
 ## Left out of format 1
 

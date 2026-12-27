@@ -21,6 +21,7 @@ New in the standard:
 
 - **How a catalog is read:** as one archive of the repository. GitHub allows only 60 questions an hour without a sign-in, too few to ask for each file, and this way any repository with these folders is a catalog, with nothing to build or host.
 - **What a client must refuse:** the proposal left this open.
+- **Five clarifications, from working out vapor's commands:** npm's install scripts stay off, `.cmd` files on Windows get only plain arguments, a catalog's archive has limits, only this catalog may list `vapor`, and vapor's own files stay on format 1. No JSON file changed.
 
 ## What the products showed
 

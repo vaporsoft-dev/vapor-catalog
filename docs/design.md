@@ -14,7 +14,7 @@ Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-s
 - **An upgrade never touches what works.** A new version is unpacked beside the old one, checked, and switched to in one step. A failure or a power cut leaves the old version in use.
 - **.NET 11 with Native AOT.** The result is one file that needs nothing installed. A trial build with the chosen libraries, made with .NET 10 on Linux, was 9 MB and started in 5 ms.
 - **Three code projects and one tiny Windows launcher.** Rules and choices sit in one project that can't touch the disk, the network or the screen. That is what keeps the code from tangling, and the compiler enforces it.
-- **The catalog format stays as you approved it.** Five small additions to the wording are proposed further down.
+- **The catalog format stays as you approved it.** Five clarifications to the wording were added on December 27, 2026.
 
 ### Choices that are yours
 
@@ -58,15 +58,15 @@ Each step is one pull request, or a few, that you can try before the next begins
 
 Steps 5 to 8 don't depend on each other and can change places. Steps 2, 3, 4 and 7 each need a try on a real Windows PC before they merge.
 
-### Proposed additions to the catalog standard
+### Clarifications to the catalog standard
 
-Working the commands through found five gaps. None changes a JSON file, so the format number stays 1. The standard itself is untouched until you agree.
+Working the commands through found five gaps in the wording. You agreed to close them on December 27, 2026, and `SPEC.md` now has them. None changes a JSON file, so the format number stays 1.
 
-| Where | Proposed | Why |
+| Where | What it says now | Why |
 | --- | --- | --- |
 | Libraries | A client calls `npm` with `--ignore-scripts` | The standard says nothing from a product may run during an install. npm runs packages' install scripts by default [before version 12](https://github.blog/changelog/2026-06-09-upcoming-breaking-changes-for-npm-v12/) |
 | What a client must refuse, on the computer | On Windows, a tool that is a `.cmd` file only gets arguments made of letters, digits and `@ / . _ -` | The standard says never through a shell. On Windows `npm` and `code` are `.cmd` files, and Windows always runs those through its shell. This keeps the protection the rule is there for |
-| Several catalogs | A catalog's own archive has limits too: 64 MB unpacked, 20,000 files, and the same path rules as products | The standard limits what a product unpacks to, but not a catalog, which can also come from anyone |
+| Several catalogs | A catalog's own archive has limits too: 64 MB unpacked, 20,000 entries, and the same path rules as products | The standard limits what a product unpacks to, but not a catalog, which can also come from anyone |
 | Several catalogs | Only the `vaporsoft` catalog may list a product called `vapor` or `vaporsoft` | Those two commands are protected already. The product names are not |
 | When the format changes | The files for `vapor` itself stay on format 1 for good | An old `vapor` skips formats it doesn't know. If its own next version were in one, it could never update itself |
 
@@ -947,7 +947,7 @@ What vapor must refuse, and where it does so, is under Checks and sources.
 
 ## Checks and sources
 
-The design holds for all six products and for every rule in the standard. The walk-through led to the five additions proposed above. What is still unproven is mostly Windows and macOS, and is listed below.
+The design holds for all six products and for every rule in the standard. The walk-through led to the five clarifications now in the standard. What is still unproven is mostly Windows and macOS, and is listed below.
 
 ### The six products
 
