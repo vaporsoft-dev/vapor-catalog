@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/theme.v1.json",
+  "format": 1,
+  "version": "1.0.0",
+  "downloads": {
+    "vscode": {
+      "url": "https://example.com/skin-1.0.0.vsix",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 10
+    }
+  }
+}

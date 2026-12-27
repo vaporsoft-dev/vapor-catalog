@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "skin",
+  "kind": "theme",
+  "name": "skin",
+  "summary": "A made-up theme",
+  "publisher": "Example",
+  "license": "MIT"
+}

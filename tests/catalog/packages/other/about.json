@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "other",
+  "kind": "app",
+  "name": "other",
+  "summary": "A made-up app",
+  "publisher": "Example",
+  "license": "MIT"
+}
