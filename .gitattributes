@@ -1,0 +1,2 @@
+# Every file is LF on every system: the check compares the catalog byte for byte.
+* text=auto eol=lf
