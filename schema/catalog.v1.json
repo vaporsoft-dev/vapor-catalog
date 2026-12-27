@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vapor catalog",
+  "description": "catalog.json: what this catalog is called.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "name",
+    "title"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Where this schema is, so your editor can show hints and mark mistakes. vapor ignores it."
+    },
+    "format": {
+      "const": 1,
+      "description": "The version of the file format. A vapor that does not know the number leaves the file alone."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The short name people type in front of a product of this catalog, as in name/product. Lowercase letters, numbers and hyphens.",
+      "examples": [
+        "vaporsoft"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "description": "The name as people read it.",
+      "examples": [
+        "Vaporsoft"
+      ]
+    },
+    "homepage": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "description": "The website of whoever runs the catalog."
+    }
+  }
+}

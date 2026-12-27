@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vapor product",
+  "description": "about.json: what a product is. You write it once and change it whenever you like.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "id",
+    "kind",
+    "name",
+    "summary",
+    "publisher",
+    "license"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Where this schema is, so your editor can show hints and mark mistakes. vapor ignores it."
+    },
+    "format": {
+      "const": 1,
+      "description": "The version of the file format. A vapor that does not know the number leaves the file alone."
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "What people type to get the product. The same as the folder name, and it never changes. Lowercase letters, numbers and hyphens.",
+      "examples": [
+        "nfty"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "app",
+        "library",
+        "theme",
+        "web"
+      ],
+      "description": "app: vapor installs it on the computer. library: vapor adds it to the project you are in. theme: vapor installs it into an editor. web: vapor opens it in the browser."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "description": "The name as people read it.",
+      "examples": [
+        "Akira"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "description": "What it is, in one line of at most 100 characters, with no full stop."
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "description": "Who makes it.",
+      "examples": [
+        "Vaporsoft"
+      ]
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "description": "An SPDX expression, such as MIT, or Proprietary.",
+      "examples": [
+        "MIT",
+        "MIT AND OFL-1.1",
+        "Proprietary"
+      ]
+    },
+    "repo": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "description": "Where the source is."
+    },
+    "homepage": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "description": "Where to read more."
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "description": "Only for kind web, and needed there: the page that opens."
+    },
+    "pulled": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "maxLength": 64,
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*))*)?$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+        "description": "Why, in one line. vapor shows it to anyone who has or asks for this version."
+      },
+      "description": "Bad versions, each with the reason. Nobody new gets them, and people who have one are told.",
+      "examples": [
+        {
+          "2.12.0": "Loses the palette when a CookBook is saved twice"
+        }
+      ]
+    }
+  },
+  "if": {
+    "required": [
+      "kind"
+    ],
+    "properties": {
+      "kind": {
+        "const": "web"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "pulled": false
+    }
+  },
+  "else": {
+    "properties": {
+      "url": false
+    }
+  }
+}

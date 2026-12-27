@@ -1,0 +1,266 @@
+# The catalog standard, format 1
+
+A catalog is a folder of JSON files that says what `vapor` can install and where each file comes from. `vapor`, vaporsoft.dev and the release workflows all read the same files. This page is the standard for them: what goes in each file, and what a program that reads them must do.
+
+"A client" is any program that installs from a catalog, `vapor` first of all.
+
+## Layout
+
+```text
+catalog.json                    what the catalog is called
+packages/
+  nfty/                         one folder per product, named after its id
+    about.json                  what the product is; edited whenever you like
+    2.13.0.json                 one file per released version; never edited
+  akira/
+    about.json
+    1.0.0-beta.json
+schema/                         what each file may hold, for editors and checks
+```
+
+Nothing else belongs in `packages/`.
+
+Every file is JSON in UTF-8 with no byte order mark, two spaces of indent, LF line ends and one line end at the end. `npm run format` lays a file out that way. Comments and trailing commas are not allowed, and neither is a name that is there twice.
+
+Every file starts with the same two fields:
+
+| Field | | What it is |
+| --- | --- | --- |
+| `$schema` | required in this repository | The path to its schema, so an editor shows hints and marks mistakes. A client ignores it. |
+| `format` | required | `1`. See [When the format changes](#when-the-format-changes). |
+
+## catalog.json
+
+| Field | | What it is |
+| --- | --- | --- |
+| `name` | required | What people type in front of a product, as in `vaporsoft/nfty`. Lowercase letters, numbers and hyphens, at most 40 characters. |
+| `title` | required | The name as people read it. |
+| `homepage` | | The website of whoever runs the catalog. |
+
+## about.json
+
+| Field | | What it is |
+| --- | --- | --- |
+| `id` | required | What people type. The same as the folder name, in lowercase letters, numbers and hyphens, at most 40 characters. It never changes, because installed copies are known by it. |
+| `kind` | required | `app`, `library`, `theme` or `web`. See [Kinds](#kinds). |
+| `name` | required | The name as people read it. |
+| `summary` | required | What it is, in one line of at most 100 characters, with no full stop. |
+| `publisher` | required | Who makes it. |
+| `license` | required | An [SPDX expression](https://spdx.org/licenses/) such as `MIT`, or `Proprietary`. |
+| `repo` | | Where the source is. |
+| `homepage` | | Where to read more. |
+| `url` | `web` only, required there | The page that opens. |
+| `pulled` | not for `web` | Bad versions, each with the reason. See [Pulling a bad version](#pulling-a-bad-version). |
+
+## Kinds
+
+| Kind | What `vapor` does with it | Its version files hold |
+| --- | --- | --- |
+| `app` | Downloads it and puts it in the person's own folder | `downloads` for each platform, `commands`, `shortcuts`, `keep` |
+| `library` | Adds it to the project you are in, through `dotnet` or `npm` | `packages` |
+| `theme` | Installs it into the editor | `downloads` for each editor |
+| `web` | Opens its page in the browser | It has none: whoever opens the page has the newest |
+
+A product has one kind. Something that is both an app and a library gets two ids.
+
+## Version files
+
+The file is named after the version: `2.13.0.json`. Each has `version`, which is the same as the file name.
+
+**A version file never changes once it is on main.** It isn't renamed or deleted either. A mistake in one is mended with a new version. That way the hash you read today is the hash everyone got.
+
+### Apps
+
+```json
+{
+  "$schema": "../../schema/app.v1.json",
+  "format": 1,
+  "version": "2.13.0",
+  "downloads": {
+    "win-x64": {
+      "url": "https://github.com/corderro-artz/nfty/releases/download/v2.13.0/nfty-2.13.0-win-x64-portable.zip",
+      "sha256": "b39b0e4e4dae73479927ab4b7e0893cbc0e28786dd3f170861d2ec95c1913425",
+      "size": 89462620,
+      "folder": "nfty-2.13.0-win-x64-portable"
+    }
+  },
+  "commands": {
+    "nfty": "cli/Nfty.Cli"
+  },
+  "shortcuts": {
+    "nfty": "Nfty.Desktop"
+  },
+  "keep": [
+    ".nfty"
+  ]
+}
+```
+
+| Field | | What it is |
+| --- | --- | --- |
+| `downloads` | required | One download for each platform it runs on: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`. The names are those of .NET. |
+| `commands` | this, `shortcuts` or both | What people type, and the program it runs. |
+| `shortcuts` | this, `commands` or both | What appears in the Start menu or app launcher, and the program it opens. |
+| `keep` | | Folders the program writes to beside itself. |
+
+A download has these fields:
+
+| Field | | What it is |
+| --- | --- | --- |
+| `url` | required | The file itself, over https, ending in `.zip` or `.tar.gz`. |
+| `sha256` | required | Its SHA-256, in lowercase. |
+| `size` | required | Its size in bytes. |
+| `folder` | | The folder inside the archive that holds the product. Left out when the product is at the top. |
+
+- **The portable build:** each platform has one download, the one that needs nothing else installed. If a product ships several shapes, list the portable one.
+- **Paths:** they start at the top of the product, which is `folder` when there is one, and use `/`. They are the same on every platform.
+- **`.exe`:** never write it. On Windows a client always adds `.exe` to the path as written, also when the name has a dot: `Nfty.Desktop` is `Nfty.Desktop.exe`.
+- **`keep`:** a kept folder belongs to the product and not to one version. It isn't in the archive.
+  - A client holds it once, outside the version folders, and links it into each version it installs, with a junction on Windows and a symbolic link elsewhere.
+  - An upgrade or a rollback finds it as it was.
+  - If the version before had a real folder there, a client moves it to that one place first.
+  - Removing the product leaves it, says where it is, and deletes it only when asked.
+- **Windows on Arm:** when there is no `win-arm64`, a client takes `win-x64` and says so. No other platform stands in for another.
+
+### Libraries
+
+```json
+"packages": [
+  { "registry": "nuget", "name": "Vaporsoft.Akira.Windows", "for": "windows" },
+  { "registry": "nuget", "name": "Vaporsoft.Akira.Linux", "for": "linux" }
+]
+```
+
+| Field | | What it is |
+| --- | --- | --- |
+| `registry` | required | `nuget` or `npm`. |
+| `name` | required | The package's name there. |
+| `for` | required when there is more than one | What the package is for, in a word people can type. Each is used once. |
+
+The packages are on the registry under the same version as the file. The registry keeps its own hashes, so there are none here.
+
+A client looks at the project it is in: a .NET project takes `nuget`, a `package.json` takes `npm`. If one package is left, it adds that one. If several are, it asks which, by their `for`, and takes more than one. It never picks by the computer it runs on, because an app built on Windows may run on Linux. It adds the exact version that the catalog names.
+
+### Themes
+
+```json
+"downloads": {
+  "vscode": { "url": "https://…/vaporsoft-themes-1.0.0.vsix", "sha256": "…", "size": 37822 }
+}
+```
+
+The key is the editor, and `vscode` is the only one in format 1. The download has `url`, `sha256` and `size`, and the file is a `.vsix`. A client checks the file and hands it to the editor's own command line.
+
+## Versions
+
+Versions follow [Semantic Versioning 2.0.0](https://semver.org), with two limits: letters are lowercase, because Windows sees `1.0.0-Beta.json` and `1.0.0-beta.json` as one file, and there is no `+` part, because two versions that differ only there have no order. The whole text must match:
+
+```text
+^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*))*)?$
+```
+
+There is no `v` in a file or in what people type. The release's tag has it: `2.13.0` is the release `v2.13.0`.
+
+The order is that of Semantic Versioning: `1.0.0-alpha`, `1.0.0-alpha.2`, `1.0.0-beta`, `1.0.0-rc`, `1.0.0`. Vaporsoft's own products use only `alpha`, `beta` and `rc`; others may use other labels.
+
+### Which version people get
+
+1. Leave out versions that are pulled, that are in a format the client doesn't know, or that have no download for this platform.
+2. If any stable version is left, take the newest of those.
+3. Otherwise take the newest prerelease.
+
+`vapor install nfty@2.12.0` asks for exactly that version, and `--pre` counts prereleases as well in step 2.
+
+An upgrade does the same, with two additions. Someone who has a prerelease is also offered newer prereleases. An upgrade never goes to an older version by itself.
+
+| In the catalog | Installed | They get |
+| --- | --- | --- |
+| `1.0.0`, `1.1.0-beta` | nothing | `1.0.0` |
+| `0.8.0-alpha`, `0.9.0-alpha` | nothing | `0.9.0-alpha` |
+| `1.0.0`, `1.1.0-beta`, `1.1.0-beta.2` | `1.1.0-beta` | `1.1.0-beta.2` |
+| `1.9.0`, `1.10.0` | `1.9.0` | `1.10.0` |
+| `2.0.0`, and `2.1.0` pulled | `2.1.0` | the reason, and an offer to go back to `2.0.0` |
+| `2.0.0` for Linux, `3.0.0` for Windows only | `2.0.0` on Linux | nothing new |
+
+### Pulling a bad version
+
+Add it to `pulled` in `about.json`, with the reason:
+
+```json
+"pulled": {
+  "2.12.0": "Loses the palette when a CookBook is saved twice"
+}
+```
+
+The version file stays. From then on:
+
+- Nobody new gets the version, not even by asking for it. A client gives the reason instead.
+- People who have it are told the reason, and offered the newest version that isn't pulled, even when that is an older one.
+- A rollback to it asks first.
+
+Never use the number again. Taking an entry out of `pulled` makes the version available again.
+
+## Several catalogs
+
+`vapor` comes with this catalog, `vaporsoft`. People add others with `vapor source add owner/repo`.
+
+A client reads a catalog in one request, as a `.tar.gz` of its folder. `owner/repo` means the archive that GitHub makes of the repository's default branch, and any other https address of a `.tar.gz` works too. The client reads `catalog.json` and `packages/*/*.json` from it, ignores the rest, and keeps the `ETag` so it downloads the archive again only after a change.
+
+- **Names:** each source goes by the `name` in its `catalog.json`. When that name is taken, the person picks another one while adding it. No other source can be called `vaporsoft`.
+- **Clashes:** `nfty` means the one in `vaporsoft`, if there is one. If only one other source has it, it means that one. If several do, a client asks for `source/nfty`, which always works.
+- **Staying put:** an installed product remembers its source, and upgrades only ever come from there. A product with the same name that turns up elsewhere never replaces it.
+
+## What a client must refuse
+
+A catalog can come from anyone, so a client never trusts that somebody else has checked it. It leaves out the file, or stops the install, and says why.
+
+**In the files**
+- A `format` it doesn't know, a field it doesn't know, a required field that is missing, a name that is there twice, or a value that the schema doesn't allow.
+- An `id` that isn't its folder, or a `version` that isn't its file name.
+- Control characters and characters that turn text around, in anything it prints. They can repaint a terminal.
+- A version it already has whose file now holds another hash. A published version never changes, so this is a warning sign, and a client says so.
+
+**While downloading**
+- An address, or any address it is sent on to, without https.
+- More bytes than `size`, or a different size or SHA-256 at the end. It checks before it opens the file.
+
+**While unpacking**
+- An entry with an absolute path, a drive, `..`, or a character or name that Windows doesn't allow. It reads `\` as `/` before it looks, because Windows PowerShell writes zips that way, crispr's among them.
+- Links of any kind, and two files whose paths differ only in capitals.
+- More than 4 GB or 100,000 entries. It counts what it really unpacks and not what the archive says.
+- An archive without the programs that `commands` and `shortcuts` name, or with a `keep` folder in it.
+
+A client unpacks beside the version that is in use and switches over only when all of this has passed, so a failed upgrade changes nothing.
+
+**On the computer**
+- Running anything from a product during an install, an upgrade or a removal. There are no install scripts, and no field that could name one.
+- A program that ends in `.exe`, `.com`, `.cmd`, `.bat`, `.ps1`, `.vbs`, `.js` or `.sh`, in any capitals.
+- A command that another product already has, or that would hide one that is already on the computer, until the person says yes. `vapor` and `vaporsoft` are never given away.
+- Asking for administrator rights.
+- Handing a package name to `dotnet`, `npm` or an editor through a shell. Each goes as its own argument.
+
+In .NET 10, `JsonSerializerOptions.Strict` refuses unknown fields, missing ones and names that are there twice. With source generation, set its options one by one.
+
+### What this protects against
+
+The hashes catch a file that was swapped or damaged after it was listed. They don't protect against someone who can change the catalog itself, so who can merge here is what everything rests on. Files are not signed in format 1.
+
+## When the format changes
+
+`format` is a whole number, and each file has its own. The schemas carry it in their names: `app.v1.json`.
+
+- **A new number:** any field, kind, platform, editor or registry that is added, taken away or means something else. A client that doesn't know a field can't know whether it matters: one that skipped `keep` would lose people's settings.
+- **The same number:** better hints, clearer words, and corrections that don't change which files are good.
+- **Old files stay as they are.** Published version files are never converted, so a client reads every format there has been.
+- **An old client** leaves out what it doesn't know and keeps working. It skips a version in a newer format and says that a newer `vapor` can install it. It skips a product whose `about.json` is newer. If `catalog.json` is newer, it stops and asks for an update.
+- **`about.json` and `catalog.json`** stay on the lowest number that can say what they say, so old clients keep seeing the product.
+
+## Left out of format 1
+
+None of today's products needs these, and each can come with a later number:
+
+- Products that need another product, or something else on the computer, first.
+- Paths that differ between platforms, and macOS `.app` bundles.
+- Icons for shortcuts. On Windows the program's own icon shows; on Linux a shortcut has none.
+- Signatures.
+- Zed and other editors.

@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vapor app version",
+  "description": "One released version of an app. It never changes once it is on main.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "downloads"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Where this schema is, so your editor can show hints and mark mistakes. vapor ignores it."
+    },
+    "format": {
+      "const": 1,
+      "description": "The version of the file format. A vapor that does not know the number leaves the file alone."
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*))*)?$",
+      "description": "The version, as in Semantic Versioning 2.0.0: no \"v\" in front, lowercase, no \"+\" part. The same as the file name.",
+      "examples": [
+        "2.13.0",
+        "1.0.0-beta.2"
+      ]
+    },
+    "downloads": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "description": "One download for each platform the version runs on: the portable build, which needs nothing else installed.",
+      "properties": {
+        "win-x64": {
+          "description": "Windows, Intel or AMD",
+          "allOf": [
+            {
+              "$ref": "#/definitions/download"
+            }
+          ]
+        },
+        "win-arm64": {
+          "description": "Windows on Arm",
+          "allOf": [
+            {
+              "$ref": "#/definitions/download"
+            }
+          ]
+        },
+        "linux-x64": {
+          "description": "Linux, Intel or AMD",
+          "allOf": [
+            {
+              "$ref": "#/definitions/download"
+            }
+          ]
+        },
+        "linux-arm64": {
+          "description": "Linux on Arm",
+          "allOf": [
+            {
+              "$ref": "#/definitions/download"
+            }
+          ]
+        },
+        "osx-x64": {
+          "description": "macOS, Intel",
+          "allOf": [
+            {
+              "$ref": "#/definitions/download"
+            }
+          ]
+        },
+        "osx-arm64": {
+          "description": "macOS, Apple silicon",
+          "allOf": [
+            {
+              "$ref": "#/definitions/download"
+            }
+          ]
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "maxLength": 40,
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^(?!(.*/)?\\.{1,2}(/|$))[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+(/[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+)*$",
+        "description": "The program, from the top of the product. Leave out .exe: vapor adds it on Windows.",
+        "examples": [
+          "cli/Nfty.Cli"
+        ]
+      },
+      "description": "What people type in the terminal, and the program it runs.",
+      "examples": [
+        {
+          "nfty": "cli/Nfty.Cli"
+        }
+      ]
+    },
+    "shortcuts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "maxLength": 60,
+        "pattern": "^(?!\\.)[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^(?!(.*/)?\\.{1,2}(/|$))[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+(/[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+)*$",
+        "description": "The program, from the top of the product. Leave out .exe: vapor adds it on Windows.",
+        "examples": [
+          "Nfty.Desktop"
+        ]
+      },
+      "description": "What appears in the Start menu or the app launcher, and the program it opens.",
+      "examples": [
+        {
+          "nfty": "Nfty.Desktop"
+        }
+      ]
+    },
+    "keep": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^(?!(.*/)?\\.{1,2}(/|$))[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+(/[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+)*$",
+        "description": "A folder, from the top of the product.",
+        "examples": [
+          ".nfty"
+        ]
+      },
+      "description": "Folders the program writes its own files to, beside itself. Every version shares them, and removing the product leaves them."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "commands"
+      ]
+    },
+    {
+      "required": [
+        "shortcuts"
+      ]
+    }
+  ],
+  "definitions": {
+    "download": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "sha256",
+        "size"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[^\\s?#\\\\]+\\.(zip|tar\\.gz)$",
+          "description": "The address of the file itself. Its name ends in .zip or .tar.gz."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The SHA-256 of the file, in lowercase. A file that differs is never opened."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648,
+          "description": "The size of the file in bytes."
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?!(.*/)?\\.{1,2}(/|$))[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+(/[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f]+)*$",
+          "description": "The folder inside the archive that holds the product, when it isn't at the top.",
+          "examples": [
+            "nfty-2.13.0-win-x64-portable"
+          ]
+        }
+      }
+    }
+  }
+}

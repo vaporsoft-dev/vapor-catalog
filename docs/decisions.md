@@ -1,0 +1,33 @@
+# Decisions
+
+JSON was settled first, on December 27, 2026. The rest started as a proposal that day. Trying it on the real releases showed where it fell short, and this is what changed.
+
+| The proposal | Now | Why |
+| --- | --- | --- |
+| Only `catalog.json` has the format version | Every file has `format` | Published files never change, so old and new formats will stand side by side |
+| One schema for all version files | One for each kind: `app`, `library`, `theme` | Each says exactly what belongs in it, and an editor's hints fit |
+| A download is `url` and `sha256` | Also `size` and `folder` | nfty's archives have everything in one inner folder and crispr's zip has none. The size stops a download that never ends |
+| `.exe` is not mentioned | It is never written and always added | `Nfty.Desktop` looks like it has an extension already, so a program can't tell by itself |
+| `keep` for nfty's `.nfty` | Also crispr's `crispr-out`, and folders only | crispr writes its PNGs beside itself unless told otherwise, so an upgrade or removal would have lost them. Windows links folders without administrator rights, but not files |
+| `packages` by operating system | A list, each with a `for` | The design system has one package each for the web, Avalonia, WPF and WinUI. And the computer you build on doesn't say where the app will run |
+| Every product has version files | `web` has none, only a `url` | Kata is served from its site, so there is only ever one version |
+| Pulled is a mark | It has a reason | People who have the version need to know what is wrong with it |
+| Newest stable, else newest prerelease | The same, and only versions for your platform. A prerelease can move to a newer prerelease | crispr is Windows only. Someone on `1.1.0-beta` would never have got `1.1.0-beta.2` |
+| Strict SemVer | Also lowercase and no `+` part | Windows sees `1.0.0-Beta.json` and `1.0.0-beta.json` as one file |
+| Yours wins when names clash | The same, and an installed product stays with its source | Otherwise a product with the same name in another catalog could replace it in an upgrade |
+
+New in the standard:
+
+- **How a catalog is read:** as one archive of the repository. GitHub allows only 60 questions an hour without a sign-in, too few to ask for each file, and this way any repository with these folders is a catalog, with nothing to build or host.
+- **What a client must refuse:** the proposal left this open.
+
+## What the products showed
+
+Checked on December 27, 2026, against the released files and registries.
+
+- **nfty:** main says 3.0.2, but the newest release is 2.13.0. Both portable archives hold the desktop app and the command line.
+- **crispr:** the names in its zip have backslashes, so a client has to read them as slashes before it checks a path.
+- **Akira:** its changelog has a 1.0.0-beta.2 that isn't released. 1.0.0-beta is the newest on NuGet.
+- **Kata:** the app is at kata.vaporsoft.dev. The github.io address in its README is an old one: that deployment was dropped in September.
+- **Themes:** release 1.0.0 holds the VS Code extension only. The Zed theme came after it and isn't released. Whether the extension is on the VS Code Marketplace couldn't be checked.
+- **Not listed:** Zen, which has no release yet, and Sen, which could be a `web` product like Kata.
