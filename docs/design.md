@@ -16,14 +16,14 @@ Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-s
 - **Three code projects and one tiny Windows launcher.** Rules and choices sit in one project that can't touch the disk, the network or the screen. That is what keeps the code from tangling, and the compiler enforces it.
 - **The catalog format stays as you approved it.** Five clarifications to the wording were added on December 27, 2026.
 
-### Choices that are yours
+### Your choices, settled on December 27, 2026
 
-| Choice | Options | Recommendation |
+| Choice | What you chose | Why |
 | --- | --- | --- |
-| Which .NET | .NET 11 is the latest, from November 10, 2026. .NET 10 is the long-term release. Microsoft supports both [until November 14, 2028](https://dotnet.microsoft.com/en-US/platform/support/policy/dotnet-core) | .NET 11. The long-term release no longer lasts longer, and C# 15 in .NET 11 has two features this design uses |
-| How libraries leave a project | `vapor add` only, or `vapor remove akira` as well | `add` only. `remove` then prints the exact `dotnet` or `npm` line, so your project file has one owner |
-| Signing on Windows | Unsigned at first, or [Azure Artifact Signing](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options) at about $9.99 a month, open to individuals in the USA and Canada | None from here, since it costs money. Unsigned programs get a strong SmartScreen warning when downloaded in a browser. Signed ones still warn until they earn a reputation |
-| Where the code lives | `vaporsoft-dev/vapor`, public, MIT, like the design system | That one. It is created only when you say so |
+| Which .NET | .NET 11 | It is the latest, and C# 15 in it has two features this design uses. The long-term release, .NET 10, lasts no longer: Microsoft supports both [until November 14, 2028](https://dotnet.microsoft.com/en-US/platform/support/policy/dotnet-core) |
+| How libraries leave a project | `vapor add` only adds them. `remove` prints the exact `dotnet` or `npm` line | Your project file has one owner |
+| Signing on Windows | Unsigned at first | It is free. People who download the program in a browser get a strong SmartScreen warning. [Azure Artifact Signing](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options) can be added later, at about $9.99 a month, though signed programs also warn until they earn a reputation |
+| Where the code lives | `vaporsoft-dev/vapor`, public, MIT. It is created only when you say so | The same as the design system |
 
 ### How the parts fit
 
@@ -829,7 +829,7 @@ Left out: coverage targets, which reward easy tests, and extra analyzer packs, w
 
 **Signing.**
 
-- **Windows:** the program can ship unsigned at first. Signing is one more step in the workflow whenever you decide to pay for it.
+- **Windows:** the program ships unsigned at first. Signing is one more step in the workflow whenever you decide to pay for it.
 - **macOS:** Apple checks files that a browser marked as downloaded, and [`curl` doesn't mark them](https://developer.apple.com/forums/thread/706442). So the install script works without a paid Apple account, and a download by hand would be blocked at first.
 
 ## Catalog format 1
