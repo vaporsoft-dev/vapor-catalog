@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "nfty",
+  "kind": "app",
+  "name": "nfty",
+  "summary": "Generator and pixel editor for layered asset collections",
+  "publisher": "Vaporsoft",
+  "license": "MIT",
+  "repo": "https://github.com/corderro-artz/nfty",
+  "homepage": "https://www.vaporsoft.dev/nfty/"
+}

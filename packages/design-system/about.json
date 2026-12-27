@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "design-system",
+  "kind": "library",
+  "name": "Vaporsoft design system",
+  "summary": "Tokens, CSS, components and icons for apps and sites, light and dark",
+  "publisher": "Vaporsoft",
+  "license": "MIT AND OFL-1.1",
+  "repo": "https://github.com/vaporsoft-dev/design-system",
+  "homepage": "https://vaporsoft-dev.github.io/design-system/"
+}

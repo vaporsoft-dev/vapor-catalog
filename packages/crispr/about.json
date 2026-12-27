@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "crispr",
+  "kind": "app",
+  "name": "crispr",
+  "summary": "Lossless SVG to PNG, rasterized by a real browser engine",
+  "publisher": "Vaporsoft",
+  "license": "MIT",
+  "repo": "https://github.com/corderro-artz/crispr",
+  "homepage": "https://www.vaporsoft.dev/crispr/"
+}

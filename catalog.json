@@ -1,0 +1,7 @@
+{
+  "$schema": "schema/catalog.v1.json",
+  "format": 1,
+  "name": "vaporsoft",
+  "title": "Vaporsoft",
+  "homepage": "https://www.vaporsoft.dev"
+}
