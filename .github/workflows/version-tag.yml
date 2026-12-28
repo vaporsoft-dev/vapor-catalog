@@ -1,5 +1,5 @@
-# A tag is v and the version in package.json, on a commit of main. GitHub only
-# matches the shape of a tag name, so this checks the rest. Make the GitHub
+# A tag is v and the version in package.json, on a commit of main. GitHub
+# refuses a name that isn't a version, so this checks which it is. Make the GitHub
 # release from a tag that passed.
 name: Version tag
 
