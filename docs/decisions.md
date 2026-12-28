@@ -21,6 +21,8 @@ New in the standard:
 
 - **How a catalog is read:** as one archive of the repository. GitHub allows only 60 questions an hour without a sign-in, too few to ask for each file, and this way any repository with these folders is a catalog, with nothing to build or host.
 - **What a client must refuse:** the proposal left this open.
+- **Two homes:** the catalog is in the `vaporsoft-dev` organization, like nfty's community gallery, and the code of `vapor` in the personal account, like nfty itself. The catalog's address is built into every `vapor`, so it is the one that has to stay. Settled on December 28, 2026.
+- **No token from the products:** one that may tell the catalog about a release could also change it. The catalog looks for itself. See [releases.md](releases.md).
 - **Themes for more than one program:** VS Code and Zed from the start. Zed gets one JSON file in its own folder and not an extension, because Zed has no command that installs one. Adding a program no longer needs a new format number: the three fields are always the same, so an old client can skip what it doesn't know and still update the rest.
 - **A theme is never code:** a VS Code extension can run anything, so one that holds more than themes is refused.
 - **Five clarifications, from working out vapor's commands:** npm's install scripts stay off, `.cmd` files on Windows get only plain arguments, a catalog's archive has limits, only this catalog may list `vapor`, and vapor's own files stay on format 1. No JSON file changed.

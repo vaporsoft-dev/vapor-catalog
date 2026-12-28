@@ -13,20 +13,19 @@ The other way round, where each product writes to the catalog, needs a secret in
 `.github/workflows/new-versions.yml`, in this repository:
 
 - **Every hour**, as the net under everything.
-- **At once, when a product asks.** nfty, crispr, Akira and Kata already tell vaporsoft.dev to rebuild when a release is published (`notify-site.yml`). One more request in that step can tell the catalog too. It needs a token for this repository, and without one the hourly run picks the release up.
 - **By hand**, for one product.
+- **At once, when a product asks**, but only if an hour turns out to be too long. See [A faster way, if it is ever needed](#a-faster-way-if-it-is-ever-needed).
 
 ```yaml
 on:
   schedule: [{ cron: '17 * * * *' }]
-  repository_dispatch: { types: [release] }
   workflow_dispatch: { inputs: { id: { type: string } } }
 permissions:
   contents: write
   pull-requests: write
 ```
 
-A request only says "look now". Its contents are never used, so a leaked token can't put anything in the catalog.
+The `id` only picks one of the folders that are here. Pass it to the script as an environment variable, never inside a command.
 
 ## What it does for each product
 
@@ -48,8 +47,21 @@ Pull requests that a workflow opens with GitHub's own token wait for someone to 
 
 If that becomes a chore, a small GitHub App can open the pull requests instead. CI then starts by itself, and the pull request can merge itself once CI passes.
 
+## Two owners
+
+The catalog is in the `vaporsoft-dev` organization. Most products, `vapor` among them, are in the personal account `corderro-artz`. That works without any secret going from one to the other, because the workflow only reads public releases and only writes to its own repository. A product has to be public before the catalog can list it.
+
+GitHub's tokens and secrets stop at that border: an organization's secrets don't reach a personal repository, and a fine-grained token belongs to one owner.
+
+## A faster way, if it is ever needed
+
+nfty, crispr, Akira and Kata tell vaporsoft.dev to rebuild with a `repository_dispatch` request (`notify-site.yml`). **Don't copy that here.** Such a request needs a token that may [write a repository's contents](https://github.com/marketplace/actions/repository-dispatch). The token would act as the repository's admin, who may push straight to main, so anyone who got hold of it in one of the products could change what `vapor` installs on people's computers.
+
+Start the workflow with `workflow_dispatch` instead. That needs a token with [`Actions: write` and nothing more](https://docs.github.com/en/rest/actions/workflows): a fine-grained one, owned by `vaporsoft-dev`, for this repository alone. It can start the workflow and can't change a file.
+
 ## To set up when it is built
 
-- In this repository's settings, allow GitHub Actions to create pull requests.
-- For the quick path, a fine-grained token for this repository alone, added to each product as a secret.
+- Let GitHub Actions create pull requests: first in the settings of the `vaporsoft-dev` organization, then in this repository's.
+- Turn the schedule on once this repository is public. In a private one, each run takes a minute from the organization's free allowance, and there are 720 a month.
+- GitHub [turns a schedule off](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) in a public repository where nothing has happened for 60 days, so look at it when a release doesn't show up.
 - nfty and crispr build their files on your computer and upload them. The release should be published only when every file is there: keep it a draft until then, or the catalog may see it half full. The next run would mend that, because a file that is missing stops step 4.
