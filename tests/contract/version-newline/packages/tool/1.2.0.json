@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schema/app.v1.json",
+  "format": 1,
+  "version": "1.2.0\n",
+  "downloads": {
+    "win-x64": {
+      "url": "https://example.com/tool-1.2.0.zip",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 10
+    },
+    "linux-x64": {
+      "url": "https://example.com/tool-1.2.0.tar.gz",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 10,
+      "folder": "tool-1.2.0"
+    }
+  },
+  "commands": {
+    "tool": "bin/tool"
+  },
+  "keep": [
+    "data"
+  ]
+}

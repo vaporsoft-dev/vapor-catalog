@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "site",
+  "kind": "web",
+  "name": "site",
+  "summary": "A made-up web",
+  "publisher": "Example",
+  "license": "MIT",
+  "url": "https://example.com/",
+  "pwa": {
+    "manifest": "https://evil.example/app.webmanifest",
+    "id": "https://example.com/"
+  }
+}

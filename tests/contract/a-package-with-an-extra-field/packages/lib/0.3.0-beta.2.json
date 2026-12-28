@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/library.v1.json",
+  "format": 1,
+  "version": "0.3.0-beta.2",
+  "packages": [
+    {
+      "registry": "nuget",
+      "name": "Example.Lib",
+      "for": "dotnet",
+      "version": "1.0.0"
+    },
+    {
+      "registry": "npm",
+      "name": "@example/lib",
+      "for": "web"
+    }
+  ]
+}

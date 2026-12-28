@@ -37,6 +37,8 @@ npm test                                 # the checks themselves
 
 `npm run check:downloads` alone downloads everything, about 330 MB. CI runs all of this on every pull request, and downloads everything once a week.
 
+The [shared tests](tests/contract/README.md) show how each reader handles a bad file.
+
 ## Versions of this repository
 
 The version in `package.json` counts the standard, the schemas and the checks, by Semantic Versioning 2.0.0. New products and versions of them don't raise it. A tag is `v` and that version, on main.

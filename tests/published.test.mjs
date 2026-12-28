@@ -13,7 +13,7 @@ function after(t, change) {
   t.after(() => rmSync(root, { recursive: true }));
   const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: root, stdio: 'pipe' });
   const commit = () => { git('add', '-A'); git('commit', '-qm', 'x'); };
-  cpSync(new URL('./catalog', import.meta.url), root, { recursive: true });
+  cpSync(new URL('./contract/good', import.meta.url), root, { recursive: true });
   git('init', '-qb', 'main');
   commit();
   git('switch', '-qc', 'change');

@@ -2,6 +2,10 @@
 
 Versions count the standard, the schemas and the checks. Adding a product or a new version of one doesn't raise them.
 
+## 0.2.0-alpha
+
+- Shared catalog checks in `tests/contract` give vapor and this repository the same sample and 135 cases, with the reason and expected result for each reader.
+
 ## 0.1.0-alpha
 
 The first standard, format 1.
