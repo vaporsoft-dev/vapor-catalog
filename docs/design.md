@@ -877,7 +877,7 @@ Left out: coverage targets, which reward easy tests, and extra analyzer packs, w
 
 ## Themes
 
-One call, `vapor install themes`, puts a theme into every program it is for. The code that does it doesn't know any program by name. Each program sits behind one small contract, so the next one is a few lines of facts, or one class if it works in a new way. VS Code and Zed come first.
+One call, `vapor install themes`, puts a theme into every program it is for. The code that does it doesn't know any program by name. Each program sits behind one small contract, so the next one is a few lines of facts, or one class if it works in a new way. VS Code and Zed come first. You settled this design on December 28, 2026.
 
 ### How the parts fit
 
