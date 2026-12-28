@@ -38,7 +38,7 @@
         "theme",
         "web"
       ],
-      "description": "app: vapor installs it on the computer. library: vapor adds it to the project you are in. theme: vapor installs it into an editor. web: vapor has the browser install it as an app if it can be, and opens it otherwise."
+      "description": "app: vapor installs it on the computer. library: vapor adds it to the project you are in. theme: vapor puts it into the programs it is for, such as VS Code and Zed. web: vapor has the browser install it as an app if it can be, and opens it otherwise."
     },
     "name": {
       "type": "string",

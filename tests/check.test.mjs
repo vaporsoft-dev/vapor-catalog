@@ -29,6 +29,7 @@ function broken(t, change) {
 test('the catalog follows the standard', () => assert.deepEqual(readCatalog('.').problems, []));
 test('the catalog the tests break is good to begin with', (t) => assert.deepEqual(broken(t, () => {}), []));
 
+test('a theme for one program is fine too', (t) => assert.deepEqual(broken(t, (file) => file('packages/skin/1.0.0.json').edit((d) => { delete d.downloads.vscode; })), []));
 test('a web product that can only be opened is fine too', (t) => assert.deepEqual(broken(t, (file) => file('packages/site/about.json').edit((d) => { delete d.pwa; })), []));
 
 const TOOL = 'packages/tool/1.2.0.json';
@@ -112,8 +113,11 @@ const cases = {
   'an npm name that is an option': [edit(LIB, (d) => { d.packages[1].name = '--registry=x'; }), /name must match/],
   'two packages and no way to choose': [edit(LIB, (d) => { delete d.packages[0].for; }), /every package needs a for/],
   'two packages for the same thing': [edit(LIB, (d) => { d.packages[0].for = d.packages[1].for; }), /the same for/],
-  'an editor nobody knows': [edit(SKIN, (d) => { d.downloads.emacs = d.downloads.vscode; }), /additional properties \(emacs\)/],
-  'a theme that is not an extension': [edit(SKIN, (d) => { d.downloads.vscode.url = 'https://example.com/skin.zip'; }), /url must match/]
+  'a program nobody knows': [edit(SKIN, (d) => { d.downloads.emacs = d.downloads.vscode; }), /additional properties \(emacs\)/],
+  'a theme that is not an extension': [edit(SKIN, (d) => { d.downloads.vscode.url = 'https://example.com/skin.zip'; }), /vscode > url must match/],
+  'a Zed theme that is an extension': [edit(SKIN, (d) => { d.downloads.zed.url = 'https://example.com/skin.vsix'; }), /zed > url must match/],
+  'a Zed theme that is far too big': [edit(SKIN, (d) => { d.downloads.zed.size = 10485761; }), /zed > size must be <= 10485760/],
+  'a theme for no program': [edit(SKIN, (d) => { d.downloads = {}; }), /downloads must NOT have fewer than 1/]
 };
 for (const [name, [change, expected]] of Object.entries(cases)) {
   test(`refuses ${name}`, (t) => {

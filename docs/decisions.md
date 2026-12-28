@@ -21,6 +21,8 @@ New in the standard:
 
 - **How a catalog is read:** as one archive of the repository. GitHub allows only 60 questions an hour without a sign-in, too few to ask for each file, and this way any repository with these folders is a catalog, with nothing to build or host.
 - **What a client must refuse:** the proposal left this open.
+- **Themes for more than one program:** VS Code and Zed from the start. Zed gets one JSON file in its own folder and not an extension, because Zed has no command that installs one. Adding a program no longer needs a new format number: the three fields are always the same, so an old client can skip what it doesn't know and still update the rest.
+- **A theme is never code:** a VS Code extension can run anything, so one that holds more than themes is refused.
 - **Five clarifications, from working out vapor's commands:** npm's install scripts stay off, `.cmd` files on Windows get only plain arguments, a catalog's archive has limits, only this catalog may list `vapor`, and vapor's own files stay on format 1. No JSON file changed.
 
 ## What the products showed
@@ -31,5 +33,5 @@ Checked on December 27, 2026, against the released files and registries.
 - **crispr:** the names in its zip have backslashes, so a client has to read them as slashes before it checks a path.
 - **Akira:** its changelog has a 1.0.0-beta.2 that isn't released. 1.0.0-beta is the newest on NuGet.
 - **Kata:** the app is at kata.vaporsoft.dev, and it can be installed: its manifest has a name, a fixed id, a window of its own and an icon, and a service worker keeps it for use offline. The github.io address in its README is an old one: that deployment was dropped in September.
-- **Themes:** release 1.0.0 holds the VS Code extension only. The Zed theme came after it and isn't released. Whether the extension is on the VS Code Marketplace couldn't be checked.
+- **Themes:** release 1.0.0 holds the VS Code extension only. The Zed theme came after it and isn't released. To add it, a release needs one Zed theme file, a `.json` with the whole family in it, beside the `.vsix`. Whether the extension is on the VS Code Marketplace couldn't be checked.
 - **Not listed:** Zen, which has no release yet, and Sen, which could be a `web` product like Kata.

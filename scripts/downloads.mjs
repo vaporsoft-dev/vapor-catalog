@@ -3,16 +3,18 @@
 // each package is on its registry, and that each web app can be installed.
 // With --since, only what is new.
 import { createHash } from 'node:crypto';
-import { createWriteStream, mkdtempSync, rmSync } from 'node:fs';
+import { createWriteStream, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
+import { text } from 'node:stream/consumers';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { list } from 'tar';
 import yauzl from 'yauzl';
 import { readCatalog, unsafePath } from './catalog.mjs';
 import { changes } from './published.mjs';
+import { vscodeProblems, zedProblems } from './themes.mjs';
 
 const MAX_UNPACKED = 4 * 1024 ** 3;
 const MAX_ENTRIES = 100_000;
@@ -33,8 +35,15 @@ async function entriesOf(file, isTar) {
   return entries.map((e) => ({ ...e, path: e.path.replace(/\/$/, '') }));
 }
 
-/** What is wrong with a downloaded file, given its entry, its platform or editor, and its version file. */
+/** The text of one file in a zip. */
+async function textIn(file, path) {
+  const zip = await yauzl.openPromise(file);
+  for await (const e of zip.eachEntry()) if (e.fileName === path) return text(await zip.openReadStreamPromise(e));
+}
+
+/** What is wrong with a downloaded file, given its entry, its platform or program, and its version file. */
 export async function fileProblems(file, target, download, version) {
+  if (target === 'zed') return zedProblems(readFileSync(file, 'utf8'));
   const problems = [];
   const isTar = download.url.endsWith('.tar.gz');
   let entries;
@@ -49,8 +58,8 @@ export async function fileProblems(file, target, download, version) {
     seen.add(key);
   }
   if (target === 'vscode') {
-    if (!seen.has('extension/package.json')) problems.push('is not a VS Code extension');
-    return problems;
+    if (!entries.some((e) => e.path === 'extension/package.json' && e.type === 'file')) return [...problems, 'is not a VS Code extension'];
+    return [...problems, ...vscodeProblems(await textIn(file, 'extension/package.json'), version.version)];
   }
   const top = download.folder ? download.folder + '/' : '';
   const files = new Map(entries.filter((e) => e.type === 'file').map((e) => [e.path, e]));

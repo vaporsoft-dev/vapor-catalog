@@ -59,7 +59,7 @@ Every file starts with the same two fields:
 | --- | --- | --- |
 | `app` | Downloads it and puts it in the person's own folder | `downloads` for each platform, `commands`, `shortcuts`, `keep` |
 | `library` | Adds it to the project you are in, through `dotnet` or `npm` | `packages` |
-| `theme` | Installs it into the editor | `downloads` for each editor |
+| `theme` | Puts it into the programs it is for that are on the computer | `downloads` for each program |
 | `web` | Has the browser install it as an app, or opens its page if it can't be installed | It has none: the site always has the newest |
 
 A product has one kind. Something that is both an app and a library gets two ids.
@@ -148,11 +148,23 @@ A client calls `npm` with `--ignore-scripts`. npm before version 12 runs package
 
 ```json
 "downloads": {
-  "vscode": { "url": "https://…/vaporsoft-themes-1.0.0.vsix", "sha256": "…", "size": 37822 }
+  "vscode": { "url": "https://…/vaporsoft-themes-1.1.0.vsix", "sha256": "…", "size": 37822 },
+  "zed": { "url": "https://…/vaporsoft-themes-zed-1.1.0.json", "sha256": "…", "size": 61204 }
 }
 ```
 
-The key is the editor, and `vscode` is the only one in format 1. The download has `url`, `sha256` and `size`, and the file is a `.vsix`. A client checks the file and hands it to the editor's own command line.
+The key is the program. Every program's download has the same three fields, `url`, `sha256` and `size`, and is one file:
+
+| Key | The file | How it gets in |
+| --- | --- | --- |
+| `vscode` | `.vsix`, an extension that holds only themes | A client hands it to the program's own command: VS Code, and its preview, Insiders |
+| `zed` | `.json`, at most 10 MB, one theme family as in [Zed's theme schema](https://zed.dev/schema/themes/v0.2.0.json) | A client puts it in Zed's own `themes` folder, under a name of the client's own |
+
+- **Every program on its own:** a client looks for all of them, installs into those it finds, and says which it did. One that fails doesn't stop the others.
+- **Which version:** each program gets the newest version that has a file for it, by the same rules as a platform does. A version may leave a program out.
+- **A program it doesn't know:** a client skips that key, says that a newer client may know it, and uses the rest of the file. This is the one place where an unknown name is not a mistake, and it is safe because a program added later has the same three fields.
+- **Never more than the theme:** a client doesn't switch the program to the theme and never writes to its settings. It says where to choose it.
+- **Taking it out:** a client removes only what it put there. If the person has changed the file since, it asks before it replaces or deletes it.
 
 ### Web apps
 
@@ -204,7 +216,7 @@ The order is that of Semantic Versioning: `1.0.0-alpha`, `1.0.0-alpha.2`, `1.0.0
 
 ### Which version people get
 
-1. Leave out versions that are pulled, that are in a format the client doesn't know, or that have no download for this platform.
+1. Leave out versions that are pulled, that are in a format the client doesn't know, or that have no download for this platform. For a theme, the program it goes into takes the place of the platform.
 2. If any stable version is left, take the newest of those.
 3. Otherwise take the newest prerelease.
 
@@ -257,7 +269,7 @@ The archive has limits too, because a catalog can come from anyone: 64 MB unpack
 A catalog can come from anyone, so a client never trusts that somebody else has checked it. It leaves out the file, or stops the install, and says why.
 
 **In the files**
-- A `format` it doesn't know, a field it doesn't know, a required field that is missing, a name that is there twice, or a value that the schema doesn't allow.
+- A `format` it doesn't know, a field it doesn't know, other than a program under a theme's `downloads`, a required field that is missing, a name that is there twice, or a value that the schema doesn't allow.
 - An `id` that isn't its folder, a `version` that isn't its file name, or a `pwa` on another site than `url`.
 - Control characters and characters that turn text around, in anything it prints. They can repaint a terminal.
 - A version it already has whose file now holds another hash. A published version never changes, so this is a warning sign, and a client says so.
@@ -271,6 +283,10 @@ A catalog can come from anyone, so a client never trusts that somebody else has 
 - Links of any kind, and two files whose paths differ only in capitals.
 - More than 4 GB or 100,000 entries. It counts what it really unpacks and not what the archive says.
 - An archive without the programs that `commands` and `shortcuts` name, or with a `keep` folder in it.
+
+**In a theme**
+- A `.vsix` that is more than a theme. Its `extension/package.json` must have the version of the file that names it, and may add only `themes`, `iconThemes` and `productIconThemes` under `contributes`, and at least one of them. It has no `main`, no `browser`, no `vscode:uninstall` script, and nothing in `extensionDependencies` or `extensionPack`, because those run code or bring in other extensions. Its entries follow the rules above.
+- A `.json` for Zed that isn't a theme family: `name`, `author` and at least one theme, each with a `name`, an `appearance` of `light` or `dark`, and a `style`. Zed only notes a bad file in its log, so without this check a client would say that it is installed when it isn't.
 
 A client unpacks beside the version that is in use and switches over only when all of this has passed, so a failed upgrade changes nothing.
 
@@ -292,8 +308,8 @@ The hashes catch a file that was swapped or damaged after it was listed. They do
 
 `format` is a whole number, and each file has its own. The schemas carry it in their names: `app.v1.json`.
 
-- **A new number:** any field, kind, platform, editor or registry that is added, taken away or means something else. A client that doesn't know a field can't know whether it matters: one that skipped `keep` would lose people's settings.
-- **The same number:** better hints, clearer words, and corrections that don't change which files are good.
+- **A new number:** any field, kind, platform or registry that is added, taken away or means something else. A client that doesn't know a field can't know whether it matters: one that skipped `keep` would lose people's settings.
+- **The same number:** a program that themes can go into, which an old client skips by the rule under [Themes](#themes). Also better hints, clearer words, and corrections that don't change which files are good.
 - **Old files stay as they are.** Published version files are never converted, so a client reads every format there has been.
 - **An old client** leaves out what it doesn't know and keeps working. It skips a version in a newer format and says that a newer `vapor` can install it. It skips a product whose `about.json` is newer. If `catalog.json` is newer, it stops and asks for an update.
 - **`about.json` and `catalog.json`** stay on the lowest number that can say what they say, so old clients keep seeing the product.
@@ -307,4 +323,4 @@ None of today's products needs these, and each can come with a later number:
 - Paths that differ between platforms, and macOS `.app` bundles.
 - Icons for shortcuts. On Windows the program's own icon shows; on Linux a shortcut has none.
 - Signatures.
-- Zed and other editors.
+- Themes for other programs than VS Code and Zed. Each can come without a new format number.

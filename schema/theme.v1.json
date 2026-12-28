@@ -32,10 +32,10 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": false,
-      "description": "One download for each editor.",
+      "description": "One file for each program the theme is for.",
       "properties": {
         "vscode": {
-          "description": "VS Code: the .vsix file.",
+          "description": "VS Code: the .vsix file. It holds a theme and nothing else: no code, and no other extensions.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -60,6 +60,35 @@
               "minimum": 1,
               "maximum": 2147483648,
               "description": "The size of the file in bytes."
+            }
+          }
+        },
+        "zed": {
+          "description": "Zed: the .json file with its theme family, as Zed's own theme schema describes it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "maxLength": 500,
+              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[^\\s?#\\\\]+\\.(json)$",
+              "description": "The address of the file itself. Its name ends in .json."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The SHA-256 of the file, in lowercase. A file that differs is never opened."
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10485760,
+              "description": "The size of the file in bytes, at most 10 MB."
             }
           }
         }
