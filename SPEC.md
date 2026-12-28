@@ -166,7 +166,7 @@ The key is the program. Every program's download has the same three fields, `url
 
 - **Every program on its own:** a client looks for all of them, installs into those it finds, and says which it did. One that fails doesn't stop the others.
 - **Which version:** each program gets the newest version that has a file for it, by the same rules as a platform does. A version may leave a program out.
-- **A program it doesn't know:** a client skips that key, says that a newer client may know it, and uses the rest of the file. This is the one place where an unknown name is not a mistake, and it is safe because a program added later has the same three fields.
+- **A program it doesn't know:** a client skips that key, says that a newer client may know it, and uses the rest of the file. This is the one place where an unknown name is not a mistake, and it is safe because a program added later has the same three fields. The schema here still refuses such a key, so that a typing mistake is caught before it is published.
 - **Never more than the theme:** a client doesn't switch the program to the theme and never writes to its settings. It says where to choose it.
 - **Taking it out:** a client removes only what it put there. If the person has changed the file since, it asks before it replaces or deletes it.
 
@@ -281,7 +281,7 @@ A catalog can come from anyone, so a client never trusts that somebody else has 
 **In the files**
 - A `format` it doesn't know, a field it doesn't know, other than a program under a theme's `downloads`, a required field that is missing, a name that is there twice, or a value that the schema doesn't allow.
 - An `id` that isn't its folder, a `version` that isn't its file name, or a `pwa` on another site than `url`.
-- Control characters and characters that turn text around, in anything it prints. They can repaint a terminal.
+- Control characters and characters that turn text around, in anything it prints. They can repaint a terminal. An address holds plain ASCII only.
 - A version it already has whose file now holds another hash. A published version never changes, so this is a warning sign, and a client says so.
 
 **While downloading**

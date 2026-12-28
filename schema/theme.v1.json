@@ -47,7 +47,7 @@
             "url": {
               "type": "string",
               "maxLength": 500,
-              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[^\\s?#\\\\]+\\.(vsix)$",
+              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[!$->@-\\[\\]-~]+\\.(vsix)$",
               "description": "The address of the file itself. Its name ends in .vsix."
             },
             "sha256": {
@@ -76,7 +76,7 @@
             "url": {
               "type": "string",
               "maxLength": 500,
-              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[^\\s?#\\\\]+\\.(json)$",
+              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[!$->@-\\[\\]-~]+\\.(json)$",
               "description": "The address of the file itself. Its name ends in .json."
             },
             "sha256": {

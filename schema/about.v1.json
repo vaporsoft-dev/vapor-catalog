@@ -44,7 +44,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 60,
-      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
       "description": "The name as people read it.",
       "examples": [
         "Akira"
@@ -54,14 +54,14 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 100,
-      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
       "description": "What it is, in one line of at most 100 characters, with no full stop."
     },
     "publisher": {
       "type": "string",
       "minLength": 1,
       "maxLength": 60,
-      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
       "description": "Who makes it.",
       "examples": [
         "Vaporsoft"
@@ -71,7 +71,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 100,
-      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
       "description": "An SPDX expression, such as MIT, or Proprietary.",
       "examples": [
         "MIT",
@@ -82,19 +82,19 @@
     "repo": {
       "type": "string",
       "maxLength": 500,
-      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[!-\\[\\]-~]*)?$",
       "description": "Where the source is."
     },
     "homepage": {
       "type": "string",
       "maxLength": 500,
-      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[!-\\[\\]-~]*)?$",
       "description": "Where to read more."
     },
     "url": {
       "type": "string",
       "maxLength": 500,
-      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[!-\\[\\]-~]*)?$",
       "description": "Only for kind web, and needed there: the page that opens."
     },
     "pwa": {
@@ -109,7 +109,7 @@
         "manifest": {
           "type": "string",
           "maxLength": 500,
-          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[!-\\[\\]-~]*)?$",
           "description": "The address of its web app manifest.",
           "examples": [
             "https://kata.vaporsoft.dev/manifest.webmanifest"
@@ -118,7 +118,7 @@
         "id": {
           "type": "string",
           "maxLength": 500,
-          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+          "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[!-\\[\\]-~]*)?$",
           "description": "What the browser knows the app by: the id of the manifest as a whole address, or its start_url if it has no id. It never changes.",
           "examples": [
             "https://kata.vaporsoft.dev/"
@@ -137,7 +137,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+        "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
         "description": "Why, in one line. vapor shows it to anyone who has or asks for this version."
       },
       "description": "Bad versions, each with the reason. Nobody new gets them, and people who have one are told.",

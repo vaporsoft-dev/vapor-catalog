@@ -31,7 +31,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 60,
-      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]([^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff])?$",
       "description": "The name as people read it.",
       "examples": [
         "Vaporsoft"
@@ -40,7 +40,7 @@
     "homepage": {
       "type": "string",
       "maxLength": 500,
-      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[^\\s\\\\]*)?$",
+      "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/[!-\\[\\]-~]*)?$",
       "description": "The website of whoever runs the catalog."
     }
   }
