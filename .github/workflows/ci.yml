@@ -1,0 +1,50 @@
+# Checks every push and pull request. Once a week it also downloads everything
+# the catalog names, so a file that went missing or changed is noticed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The one check that main requires.
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run check:version
+      - run: npm run check
+      # What main had before: a published version never changes, and only new
+      # versions are downloaded.
+      - name: Check what is new against what is published
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # The first push of a repository has nothing before it.
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=$(git rev-list --max-parents=0 HEAD | tail -n 1); fi
+          npm run check:published -- "$BEFORE"
+          npm run check:downloads -- --since "$BEFORE"
+      - name: Check every download
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: npm run check:downloads

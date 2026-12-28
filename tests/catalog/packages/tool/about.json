@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "tool",
+  "kind": "app",
+  "name": "tool",
+  "summary": "A made-up app",
+  "publisher": "Example",
+  "license": "MIT",
+  "pulled": {
+    "1.10.0": "Forgets its settings"
+  }
+}

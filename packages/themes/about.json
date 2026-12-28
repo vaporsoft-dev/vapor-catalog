@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "themes",
+  "kind": "theme",
+  "name": "Vaporsoft Themes",
+  "summary": "Light, dark and high contrast themes for VS Code",
+  "publisher": "Vaporsoft",
+  "license": "MIT",
+  "repo": "https://github.com/corderro-artz/vaporsoft-themes"
+}

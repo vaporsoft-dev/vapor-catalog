@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schema/about.v1.json",
+  "format": 1,
+  "id": "lib",
+  "kind": "library",
+  "name": "lib",
+  "summary": "A made-up library",
+  "publisher": "Example",
+  "license": "MIT"
+}

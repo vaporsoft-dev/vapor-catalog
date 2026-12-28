@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vapor library version",
+  "description": "One released version of a library. It never changes once it is on main.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "packages"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Where this schema is, so your editor can show hints and mark mistakes. vapor ignores it."
+    },
+    "format": {
+      "const": 1,
+      "description": "The version of the file format. A vapor that does not know the number leaves the file alone."
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*))*)?$",
+      "description": "The version, as in Semantic Versioning 2.0.0: no \"v\" in front, lowercase, no \"+\" part. The same as the file name.",
+      "examples": [
+        "2.13.0",
+        "1.0.0-beta.2"
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The packages on NuGet and npm. They are published there under the same version as this file.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "registry",
+          "name"
+        ],
+        "properties": {
+          "registry": {
+            "enum": [
+              "nuget",
+              "npm"
+            ],
+            "description": "Where the package is."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 214,
+            "description": "The name of the package there."
+          },
+          "for": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "What this package is for, in one word people can type. Needed when there is more than one package.",
+            "examples": [
+              "windows",
+              "avalonia",
+              "web"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "registry": {
+              "const": "npm"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "name": {
+              "pattern": "^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "name": {
+              "pattern": "^[A-Za-z0-9_]+([.-][A-Za-z0-9_]+)*$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

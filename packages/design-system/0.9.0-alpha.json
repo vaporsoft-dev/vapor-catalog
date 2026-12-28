@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/library.v1.json",
+  "format": 1,
+  "version": "0.9.0-alpha",
+  "packages": [
+    {
+      "registry": "npm",
+      "name": "@vaporsoft-dev/design-system",
+      "for": "web"
+    },
+    {
+      "registry": "nuget",
+      "name": "Vaporsoft.DesignSystem.Avalonia",
+      "for": "avalonia"
+    },
+    {
+      "registry": "nuget",
+      "name": "Vaporsoft.DesignSystem.Wpf",
+      "for": "wpf"
+    },
+    {
+      "registry": "nuget",
+      "name": "Vaporsoft.DesignSystem.WinUI",
+      "for": "winui"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schema/theme.v1.json",
+  "format": 1,
+  "version": "1.0.0",
+  "downloads": {
+    "vscode": {
+      "url": "https://github.com/corderro-artz/vaporsoft-themes/releases/download/v1.0.0/vaporsoft-themes-1.0.0.vsix",
+      "sha256": "7a5d29ebbd68b7e2a84e934c95d980cf31c5c11d16e871cd7688f9217568f62c",
+      "size": 37822
+    }
+  }
+}

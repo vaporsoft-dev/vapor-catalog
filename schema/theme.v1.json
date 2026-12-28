@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vapor theme version",
+  "description": "One released version of a theme. It never changes once it is on main.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "downloads"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Where this schema is, so your editor can show hints and mark mistakes. vapor ignores it."
+    },
+    "format": {
+      "const": 1,
+      "description": "The version of the file format. A vapor that does not know the number leaves the file alone."
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[a-z-][0-9a-z-]*))*)?$",
+      "description": "The version, as in Semantic Versioning 2.0.0: no \"v\" in front, lowercase, no \"+\" part. The same as the file name.",
+      "examples": [
+        "2.13.0",
+        "1.0.0-beta.2"
+      ]
+    },
+    "downloads": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "description": "One file for each program the theme is for.",
+      "properties": {
+        "vscode": {
+          "description": "VS Code: the .vsix file. It holds a theme and nothing else: no code, and no other extensions.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "maxLength": 500,
+              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[!$->@-\\[\\]-~]+\\.(vsix)$",
+              "description": "The address of the file itself. Its name ends in .vsix."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The SHA-256 of the file, in lowercase. A file that differs is never opened."
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483648,
+              "description": "The size of the file in bytes."
+            }
+          }
+        },
+        "zed": {
+          "description": "Zed: the .json file with its theme family, as Zed's own theme schema describes it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "maxLength": 500,
+              "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+/[!$->@-\\[\\]-~]+\\.(json)$",
+              "description": "The address of the file itself. Its name ends in .json."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "The SHA-256 of the file, in lowercase. A file that differs is never opened."
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10485760,
+              "description": "The size of the file in bytes, at most 10 MB."
+            }
+          }
+        }
+      }
+    }
+  }
+}
