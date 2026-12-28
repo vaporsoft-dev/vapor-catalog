@@ -4,6 +4,8 @@ A catalog is a folder of JSON files that says what `vapor` can install and where
 
 "A client" is any program that installs from a catalog, `vapor` first of all.
 
+Vaporsoft's own catalog is <https://github.com/vaporsoft-dev/vapor-catalog>, this repository. It belongs to the organization, and its address is built into every `vapor`, so it never changes. The code of `vapor` is somewhere else: <https://github.com/corderro-artz/vapor>.
+
 ## Layout
 
 ```text
@@ -21,6 +23,8 @@ schema/                         what each file may hold, for editors and checks
 Nothing else belongs in `packages/`.
 
 Every file is JSON in UTF-8 with no byte order mark, two spaces of indent, LF line ends and one line end at the end. `npm run format` lays a file out that way. Comments and trailing commas are not allowed, and neither is a name that is there twice.
+
+The schemas are part of the standard. They hold the exact lengths and patterns, and a client keeps to the same ones.
 
 Every file starts with the same two fields:
 
@@ -212,6 +216,8 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org), with two limits
 
 There is no `v` in a file or in what people type. The release's tag has it: `2.13.0` is the release `v2.13.0`.
 
+A version is at most 64 characters. Its numbers can be larger than a computer's own whole numbers, so a client compares them by length first and then digit by digit.
+
 The order is that of Semantic Versioning: `1.0.0-alpha`, `1.0.0-alpha.2`, `1.0.0-beta`, `1.0.0-rc`, `1.0.0`. Vaporsoft's own products use only `alpha`, `beta` and `rc`; others may use other labels.
 
 ### Which version people get
@@ -255,7 +261,11 @@ Never use the number again. Taking an entry out of `pulled` makes the version av
 
 `vapor` comes with this catalog, `vaporsoft`. People add others with `vapor source add owner/repo`.
 
-A client reads a catalog in one request, as a `.tar.gz` of its folder. `owner/repo` means the archive that GitHub makes of the repository's default branch, and any other https address of a `.tar.gz` works too. The client reads `catalog.json` and `packages/*/*.json` from it, ignores the rest, and keeps the `ETag` so it downloads the archive again only after a change.
+A client reads a catalog in one request, as a `.tar.gz` of its folder. `owner/repo` means `https://github.com/<owner>/<repo>/archive/HEAD.tar.gz`, the archive that GitHub makes of the repository's default branch, and any other https address of a `.tar.gz` works too. GitHub sends that address on to another one, which gives the `ETag`. The client keeps it, so it downloads the archive again only after a change.
+
+The catalog is where `catalog.json` is: at the top of the archive, or in the one folder that everything is in, as GitHub makes it. The client reads `catalog.json` and `packages/*/*.json` there and ignores the rest, also the record that git puts at the start of its archives.
+
+A catalog is public. A client never signs in to read one, so a private repository can't be added.
 
 The archive has limits too, because a catalog can come from anyone: 64 MB unpacked and 20,000 entries, counted as they are read. The files a client takes from it follow the same rules on paths and links as a product's: see [What a client must refuse](#what-a-client-must-refuse).
 
@@ -298,7 +308,7 @@ A client unpacks beside the version that is in use and switches over only when a
 - Installing a web app by any way that skips the browser's question: administrator policy, a debugging connection, or writing the browser's files.
 - Handing a package name to `dotnet`, `npm` or an editor through a shell. Each goes as its own argument. On Windows, `npm` and `code` are `.cmd` files, which Windows always runs through its shell, so a client gives a `.cmd` file only arguments made of letters, digits and `@ / . _ -`, and refuses any other.
 
-In .NET 10, `JsonSerializerOptions.Strict` refuses unknown fields, missing ones and names that are there twice. With source generation, set its options one by one.
+In .NET 10 and later, `JsonSerializerOptions.Strict` refuses unknown fields, missing ones and names that are there twice. With source generation, set its options one by one.
 
 ### What this protects against
 
