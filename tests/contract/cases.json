@@ -261,7 +261,7 @@
   {
     "folder": "an-app-without-a-version",
     "reason": "an app without a version",
-    "path": "packages/tool",
+    "path": "packages/other",
     "catalog": "has no version",
     "vapor": "no-versions"
   },

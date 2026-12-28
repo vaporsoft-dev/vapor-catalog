@@ -1,2 +1,1 @@
-packages/tool/1.10.0.json
-packages/tool/1.2.0.json
+packages/other/1.0.0.json
