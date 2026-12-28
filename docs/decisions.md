@@ -36,4 +36,4 @@ Checked on December 27, 2026, against the released files and registries.
 - **Akira:** its changelog has a 1.0.0-beta.2 that isn't released. 1.0.0-beta is the newest on NuGet.
 - **Kata:** the app is at kata.vaporsoft.dev, and it can be installed: its manifest has a name, a fixed id, a window of its own and an icon, and a service worker keeps it for use offline. The github.io address in its README is an old one: that deployment was dropped in September.
 - **Themes:** release 1.0.0 holds the VS Code extension only. The Zed theme came after it and isn't released. To add it, a release needs one Zed theme file, a `.json` with the whole family in it, beside the `.vsix`. Whether the extension is on the VS Code Marketplace couldn't be checked.
-- **Not listed:** Zen, which has no release yet, and Sen, which could be a `web` product like Kata.
+- **Not listed:** Zen, which has no release yet.
