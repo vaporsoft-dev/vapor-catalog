@@ -2,7 +2,7 @@
 
 December 27, 2026. The Markdown copy of the design document.
 
-Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-structure), [catalog format 1](#catalog-format-1), [checks and sources](#checks-and-sources).
+Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-structure), [themes](#themes), [catalog format 1](#catalog-format-1), [checks and sources](#checks-and-sources).
 
 `vapor` is one small program for Windows, Linux and macOS that installs what Vaporsoft offers, and anything else you choose to list. This document settles its commands, its behaviour and how the code is built. Nothing is implemented yet.
 
@@ -14,7 +14,8 @@ Contents: [the plan](#the-plan), [commands](#commands), [code structure](#code-s
 - **An upgrade never touches what works.** A new version is unpacked beside the old one, checked, and switched to in one step. A failure or a power cut leaves the old version in use.
 - **.NET 11 with Native AOT.** The result is one file that needs nothing installed. A trial build with the chosen libraries, made with .NET 10 on Linux, was 9 MB and started in 5 ms.
 - **Three code projects and one tiny Windows launcher.** Rules and choices sit in one project that can't touch the disk, the network or the screen. That is what keeps the code from tangling, and the compiler enforces it.
-- **The catalog format stays as you approved it.** Five clarifications to the wording were added on December 27, 2026.
+- **Themes go into any program through one contract.** VS Code and Zed come first. The next program is a few lines of facts, or one class, and nothing else changes. It is under Themes.
+- **The catalog format stays as you approved it,** with five clarifications to the wording from December 27, 2026, and Zed added beside VS Code the day after.
 
 ### Your choices, settled on December 27, 2026
 
@@ -34,7 +35,7 @@ catalog (JSON on GitHub) ──> vaporsoft.dev shows each product with its comma
       vapor <── the program files, from GitHub releases
         ├──> apps         your own folder          nfty, crispr
         ├──> libraries    dotnet or npm            akira, design-system
-        ├──> themes       VS Code                  themes
+        ├──> themes       VS Code and Zed          themes
         └──> web apps     the browser asks you     kata
 ```
 
@@ -51,7 +52,7 @@ Each step is one pull request, or a few, that you can try before the next begins
 | 2. Install an app | Download, unpack, record, commands, shortcuts. `install` and `list` | Install nfty on Windows and Linux, and crispr on Windows |
 | 3. Change and undo | `upgrade`, `rollback`, `remove`, kept folders, recovery after a stop at any point | Upgrade nfty and go back without losing settings |
 | 4. vapor installs itself | `setup`, PATH, the two install scripts, the release workflow | Give the one-line install to someone else. This is the first public release |
-| 5. Themes | VS Code | Install the themes |
+| 5. Themes | The theme contract with its shared test, VS Code, Zed, `--in` | Install the themes in VS Code, and in Zed once a release has a file for it |
 | 6. Libraries | `add` with `dotnet` and `npm` | Add Akira to a project |
 | 7. Web apps | The browser flow for Kata | Install Kata |
 | 8. Other catalogs | `source add`, `remove` and `list`, name clashes | Add somebody else's list |
@@ -81,7 +82,8 @@ Working the commands through found five gaps in the wording. You agreed to close
 | Usage statistics | Nobody asked for them, and a package tool that phones home loses trust |
 | Plugins | A new kind of product is a small change to vapor. A plugin would be other people's code running inside it |
 | pnpm, Yarn and Bun | Running `npm` in their projects would leave a second lock file. vapor sees theirs and prints the line to paste |
-| Zed, macOS `.app` bundles, Linux icons | Format 1 doesn't describe them yet |
+| macOS `.app` bundles, Linux icons | Format 1 doesn't describe them yet |
+| Switching a program to the theme | It edits settings that are yours. vapor says which keys to press |
 | Tab completion, and an entry in Windows' list of installed apps | Both are useful and can be added later without changing anything else |
 
 ## Commands
@@ -135,7 +137,7 @@ Eleven commands, the words people already know from winget, apt and Homebrew, an
 | `--yes`, `-y` | Commands that change something | Answers yes to a yes-or-no question. It never picks between options |
 | `--dry-run` | Commands that change something | Shows the plan and stops |
 | `--offline` | All | Uses only what is already on the computer |
-| `--verbose` | All | Also shows each step, and the output of `dotnet`, `npm` and VS Code |
+| `--verbose` | All | Also shows each step, and the output of `dotnet`, `npm` and programs that take themes |
 | `--help`, `-h` | All | Help for that command |
 | `--version` | `vapor` | The version, alone on one line |
 
@@ -153,6 +155,7 @@ Every question comes before the first change, never halfway. vapor asks nothing 
 | The version to roll back to was pulled. Go on? | `--yes` |
 | Trust this new catalog? | `--yes` |
 | Delete the folders this product keeps? | `--yes`, and only together with `--purge` |
+| You changed the theme file vapor put in Zed. Replace or delete it? | `--yes` |
 
 #### Exit codes
 
@@ -166,7 +169,7 @@ Every question comes before the first change, never halfway. vapor asks nothing 
 | 5 | It needs an answer and got none, or the answer was no |
 | 6 | The network or a server can't be reached |
 | 7 | Busy: another vapor is working, or the product is running |
-| 8 | A tool it depends on is missing or failed: `dotnet`, `npm`, VS Code, a browser |
+| 8 | A tool it depends on is missing or failed: `dotnet`, `npm`, a browser, or a program a theme is for |
 | 130 | Stopped with Ctrl+C |
 
 With several products, each is done on its own. One failure doesn't stop the others, and the code is that of the first failure.
@@ -186,6 +189,17 @@ Results go to standard output. Progress, questions and errors go to standard err
       "error": { "code": "hash-mismatch", "exit": 4, "message": "The download isn't the file the catalog describes." } }
   ]
 }
+```
+
+For a theme, a result also has `in`, with one line for each copy of a program. `action` is then `partly` if some went well and some didn't:
+
+```json
+{ "product": "vaporsoft/themes", "kind": "theme", "action": "partly", "version": "1.1.0", "previous": "1.0.0",
+  "in": [
+    { "program": "zed", "action": "installed", "version": "1.1.0", "previous": null },
+    { "program": "vscode", "action": "failed", "version": "1.0.0", "previous": null,
+      "error": { "code": "program-refused", "exit": 8, "message": "VS Code didn't take the theme." } }
+  ] }
 ```
 
 New fields may appear without notice. A field that goes away or changes meaning raises `format`. Error codes such as `hash-mismatch` never change their meaning, so scripts can rely on them. The words in `message` can.
@@ -216,16 +230,17 @@ Looks for the text in ids, names and summaries, in any capitals, across every ca
 vapor info <product>[@version] [--json]
 ```
 
-Shows the summary, publisher, licence and links, the newest versions, and any pulled version with its reason. For an app it also shows the download's address, size and hash, the commands and shortcuts it adds, and the folders it keeps. For a library it lists the packages. `--json` gives the catalog's own fields.
+Shows the summary, publisher, licence and links, the newest versions, and any pulled version with its reason. For an app it also shows the download's address, size and hash, the commands and shortcuts it adds, and the folders it keeps. For a library it lists the packages. For a theme it lists the programs it is for and which of them you have. `--json` gives the catalog's own fields.
 
 #### vapor install
 
 ```text
-vapor install <product>[@version]… [--pre] [--allow-clash] [--yes] [--dry-run]
+vapor install <product>[@version]… [--in <program>]… [--pre] [--allow-clash] [--yes] [--dry-run]
 ```
 
 | Option | What it does |
 | --- | --- |
+| `--in` | For a theme: only this program, such as `--in zed`. Without it, every program that is here |
 | `--pre` | Counts prereleases as well when choosing the newest |
 | `--allow-clash` | Installs even though another program already has the command |
 
@@ -253,11 +268,36 @@ vapor install <product>[@version]… [--pre] [--allow-clash] [--yes] [--dry-run]
 
 **Theme, such as themes**
 
-1. Find VS Code's `code` command. Without it, stop with code 8 and say how to add it.
-2. Download and check the `.vsix`, as for an app.
-3. Read the extension's id from the file itself, since the catalog doesn't have it. For Vaporsoft Themes that is `vaporsoft.vaporsoft-themes`.
-4. Run `code --install-extension <file> --force`, then `code --list-extensions --show-versions`. Only when the new version is in that list is it installed.
-5. Write the record, and keep the file so that a rollback works offline.
+1. Find every program the theme is for: VS Code, VS Code Insiders and Zed. With none, stop with code 8 and name them.
+2. Give each the newest version that has a file for it, and download only those files.
+3. Check that each file is a theme and nothing more.
+4. Put it in, one program after another, then look whether it is really there.
+5. Write the record, and keep the files so that a rollback works offline.
+
+```text
+■ themes 1.1.0  from vaporsoft
+
+  VS Code    1.0.0 → 1.1.0    done
+  Zed        1.1.0            done
+
+■ Choose it with Ctrl+K Ctrl+T in VS Code or Zed
+```
+
+vapor doesn't switch the program to the theme. If one program fails, the others still get it, the code is 8, and the same line again does only what is left:
+
+```text
+■ themes 1.1.0 is in Zed, but not in VS Code
+
+  VS Code    still 1.0.0
+  Zed        1.1.0            done
+
+  VS Code said: Unable to install extension 'vaporsoft.vaporsoft-themes'
+  as it is not compatible with VS Code '1.90.0'.
+
+  Update VS Code, then run vapor install themes again.
+```
+
+`--in` with a program that isn't here is code 8, with a word vapor doesn't know code 2, and with a program this theme has no file for code 3. `--dry-run` shows the same table with what would happen. How it works inside is under [Themes](#themes).
 
 **Web app, such as kata**
 
@@ -338,7 +378,7 @@ Without a name it goes through everything vapor has installed, itself included. 
 | Kind | What happens |
 | --- | --- |
 | App | The same steps as an install, beside the version in use. The switch comes last. The version before stays on disk, and older ones go |
-| Theme | The new file is handed to VS Code, and the one before is kept |
+| Theme | Each program that has it gets the newest version with a file for it, and the file before is kept. A program that came later isn't added by itself: `list` says so |
 | Web app | Nothing: the site and the browser keep it current. Named on its own, vapor says so |
 | Library | Code 2, with `vapor add akira`, because it belongs to a project |
 
@@ -361,20 +401,20 @@ Without a name it goes through everything vapor has installed, itself included. 
 vapor rollback <product> [--yes]
 ```
 
-Switches an app or theme to the version you had before. For an app it needs no network, since that version is still on disk. Kept folders stay as they are, and vapor reminds you that the newer version may have changed what is in them. For a web app or a library it is code 2, and with no version to go back to, code 3.
+Switches an app or theme to the version you had before. It needs no network, since that version is still on disk. A theme goes back in every program that has a version before. Kept folders stay as they are, and vapor reminds you that the newer version may have changed what is in them. For a web app or a library it is code 2, and with no version to go back to, code 3.
 
 There is no way to name a version here. `vapor install nfty@2.11.0` does that.
 
 #### vapor remove
 
 ```text
-vapor remove <product>… [--purge] [--yes] [--dry-run]
+vapor remove <product>… [--in <program>]… [--purge] [--yes] [--dry-run]
 ```
 
 | Kind | What happens |
 | --- | --- |
 | App | If it is running, stop with code 7 and ask you to close it. Then its record, commands, shortcuts and version folders go. Kept folders stay, and vapor prints where they are |
-| Theme | `code --uninstall-extension`, then the record and the kept files go |
+| Theme | It is taken out of every program that has it, or only of those named with `--in`. Then the record and the kept files go |
 | Web app | On Windows the browser's own uninstall question opens. Elsewhere vapor says where to press. It then checks whether the app is gone |
 | Library | Code 2, and the line to paste, such as `dotnet remove package Vaporsoft.Akira.Windows` |
 
@@ -394,7 +434,7 @@ That last line works after the product is gone, too.
 vapor list [--json] [--offline]
 ```
 
-Everything vapor has installed: product, version, kind and a note. The note says when there is a newer version, when yours was pulled and why, when you rolled back, or when the product or its catalog is gone. Themes and web apps are looked up on the computer each time, since VS Code and the browser can change them without vapor.
+Everything vapor has installed: product, version, kind and a note. The note says when there is a newer version, when yours was pulled and why, when you rolled back, or when the product or its catalog is gone. A theme shows the programs it is in. Themes and web apps are looked up on the computer each time, since VS Code, Zed and the browser can change them without vapor.
 
 #### vapor source
 
@@ -472,6 +512,7 @@ apps/vaporsoft/nfty/2.12.0/     the version before, for a rollback
 apps/vaporsoft/nfty/2.13.0/     the version in use
                     .nfty       a link to the kept folder
 keep/vaporsoft/nfty/.nfty/      settings, one copy for all versions
+themes/vaporsoft/themes/1.1.0/  the files of a theme: vscode.vsix, zed.json
 state/vaporsoft/nfty.json       the record: what is installed
 state/sources.json              the catalogs you added
 lock                            held while vapor changes something
@@ -520,6 +561,7 @@ The script is about 40 lines. It picks the right file from the GitHub release, c
 | The disk is full | Checked before the download. If it still happens, the half-made folder goes and nothing has changed |
 | A record is damaged | That product shows as damaged in `list`, and `vapor install nfty` mends it. The others are not affected |
 | A company proxy | The system's proxy settings and `HTTPS_PROXY` are used. Certificates are always checked |
+| A program refuses a theme | It keeps the version it had, the other programs still get theirs, and the code is 8 |
 | Windows on Arm | An app without `win-arm64` gets `win-x64`, and vapor says so |
 | Running as administrator or root | It works for that account's own folder and warns, because your normal account won't see it |
 
@@ -550,7 +592,7 @@ src/
     Catalog/       JSON files in, checked products and versions out
     Versions/      SemVer order, and which version a person gets
     Plans/         what an install, upgrade or removal will do, as data
-    Safety/        rules for archive paths, addresses and text on screen
+    Safety/        rules for archive paths, addresses, theme files and text on screen
     Problem.cs     every expected failure: its code, exit code and words
   Vapor.Machine/
     Sources/       fetches catalogs and keeps the last copy
@@ -596,11 +638,11 @@ This pays off three ways. `--dry-run` and `--json` come for free. The hard logic
 | --- | --- |
 | A kind of product, such as `font` | One record in `Core/Catalog`, one folder in `Machine/Kinds`, one line in `Composition.cs` |
 | A registry, such as crates.io | One class in `Kinds/Library` and one line |
-| An editor, such as Zed | One class in `Kinds/Theme` and one line |
+| A program for themes, such as Windows Terminal | A row in `Kinds/Theme`, or one class if it works in a new way. See [Themes](#themes) |
 | An operating system | One folder in `Systems` and one line |
 | A command | One file in `Commands` and one line |
 
-Each of the first three also needs a new catalog format number, as the standard says. The compiler finds every other place that must know: the kinds are a `closed` type, so a `switch` that misses the new one gives a warning, and warnings stop the build.
+A kind and a registry also need a new catalog format number, as the standard says. A program for themes doesn't. The compiler finds every other place that must know: the kinds are a `closed` type, so a `switch` that misses the new one gives a warning, and warnings stop the build.
 
 ```csharp
 public closed record Release(ProductId Id, SemVersion Version);
@@ -642,7 +684,7 @@ A download that breaks off deep inside `Vapor.Machine` throws one exception type
 
 *Alternative:* Microsoft's dependency injection container, which Microsoft's own [Aspire command line uses](https://source.dot.net/aspire/Commands/UpdateCommand.cs.html). It pays off with many more parts, or with lifetimes that differ. Here it would move mistakes from the build to the first run.
 
-**Interfaces only where there are two real versions:** `IKind`, `ISystem`, `IProjectTool` and `IEditor`. Tests use real temporary folders and a fake web server handler, so no class needs an interface just to be tested.
+**Interfaces only where there are two real versions:** `IKind`, `ISystem`, `IProjectTool` and `IThemeTarget`. Tests use real temporary folders and a fake web server handler, so no class needs an interface just to be tested.
 
 #### Native AOT
 
@@ -791,13 +833,14 @@ It is one class of about 60 lines. Microsoft's logging library is built for serv
 | --- | --- | --- |
 | **Rules** (`Vapor.Core.Tests`) | Versions, choices, plans, every refusal | Plain values, thousands of cases in a second or two. Random paths and versions as well as picked ones |
 | **Catalog contract** (the same project) | vapor and the catalog's own checks agree | Both read the same folder of good and bad files, kept in the catalog repository. vapor must also read every real file there |
+| **Themes** (the same project) | Every program keeps the contract | One shared test for all targets, on a temporary folder and with a stand-in for `code` |
 | **Doing** (`Vapor.Machine.Tests`) | Downloads, unpacking, records, links, the lock | Real temporary folders and a pretend server. Hostile archives are made by the test: `..`, links, a bomb, doubled names |
 | **Stopping at the worst moment** (the same project) | Recovery | The install is stopped after every step in turn. The next run must always end in the old or the new version |
 | **Screens** (`Vapor.EndToEnd`) | What people see | Text pictures of each screen, compared by [Verify](https://www.nuget.org/packages/Verify.XunitV3), with and without colour |
 | **The real program** (`Vapor.EndToEnd`) | The AOT file, as people get it | Install, upgrade, rollback and removal on Windows, Linux and macOS, from a local https server |
-| **The real world** (every night) | That today's products install | nfty and crispr from their releases. It warns, and doesn't block a merge |
+| **The real world** (every night) | That today's products install | nfty and crispr from their releases, and the themes in a real VS Code on all three systems. It warns, and doesn't block a merge |
 
-Two things stay manual, on a checklist: the browser flow for Kata, and pins in the Windows taskbar.
+Three things stay manual, on a checklist: the browser flow for Kata, pins in the Windows taskbar, and whether Zed shows a new theme while it is open.
 
 ### Keeping the code maintainable
 
@@ -831,6 +874,200 @@ Left out: coverage targets, which reward easy tests, and extra analyzer packs, w
 
 - **Windows:** the program ships unsigned at first. Signing is one more step in the workflow whenever you decide to pay for it.
 - **macOS:** Apple checks files that a browser marked as downloaded, and [`curl` doesn't mark them](https://developer.apple.com/forums/thread/706442). So the install script works without a paid Apple account, and a download by hand would be blocked at first.
+
+## Themes
+
+One call, `vapor install themes`, puts a theme into every program it is for. The code that does it doesn't know any program by name. Each program sits behind one small contract, so the next one is a few lines of facts, or one class if it works in a new way. VS Code and Zed come first.
+
+### How the parts fit
+
+```text
+vapor install themes
+        │
+    ThemeKind           shared: picks versions, downloads, checks, keeps files,
+        │               records, reports
+        │  IThemeTarget
+        ├── ExtensionTarget    the program has a command that installs
+        │       vscode         VS Code, VS Code Insiders
+        └── FolderTarget       the program reads a folder
+                zed            Zed, Zed from Flathub
+```
+
+VS Code and Zed are opposites, which makes them a good first pair. VS Code installs a package through its own command. Zed has [no such command](https://zed.dev/docs/reference/cli) and [reads JSON files from a folder](https://zed.dev/docs/themes).
+
+### The contract
+
+```csharp
+// One program that themes can go into. It knows nothing of catalogs,
+// downloads, records or other programs.
+public interface IThemeTarget
+{
+    // The key in the catalog: "vscode", "zed".
+    ThemeTargetId Id { get; }
+
+    // Every copy of the program on this computer. None is a normal answer.
+    IReadOnlyList<ThemePlace> Find();
+
+    // Is this file a theme for the program, and what will the program call it?
+    Answer<ThemeKey> Inspect(ProductName product, ThemeFile file);
+
+    // What does this copy have now?
+    Task<ThemeState> LookAsync(
+        ThemePlace place, ThemeKey key, IReadOnlyList<ThemeFile> kept, CancellationToken stop);
+
+    // Put this version there, over any other: install, upgrade and rollback alike.
+    Task PutAsync(ThemePlace place, ThemeKey key, ThemeFile file, CancellationToken stop);
+
+    Task TakeOutAsync(ThemePlace place, ThemeKey key, CancellationToken stop);
+}
+
+public sealed record ThemePlace(ThemeTargetId Target, string Word, string Name, string Where, string HowToChoose);
+public sealed record ThemeFile(SemVersion Version, Sha256 Hash, string Path);
+public sealed record ThemeKey(string Text);   // an extension's id, or a file name
+
+public closed record ThemeState;
+public sealed record NotThere : ThemeState;
+public sealed record Holds(SemVersion Version) : ThemeState;
+public sealed record ChangedByHand : ThemeState;
+```
+
+Every target keeps five promises, and one shared test holds each of them to it:
+
+1. `Find`, `Inspect` and `LookAsync` change nothing.
+2. After `PutAsync`, `LookAsync` gives that version, whether it is newer, older or the same.
+3. After `TakeOutAsync` the theme isn't there. Taking out what isn't there is fine.
+4. If `PutAsync` fails, the version before is still there.
+5. Nothing else in the program is touched, its settings least of all.
+
+There is no `Upgrade`, `Rollback` or `Repair` in the contract. They are all "put this version there", so a target can't get them wrong one by one.
+
+### Who does what
+
+| Part | Its work |
+| --- | --- |
+| **Shared, in `Vapor.Core`** | Which version each copy gets, the plan, and the rules for what a theme file may hold. No disk, so quick to test |
+| **Shared, in `Vapor.Machine`** (`ThemeKind`) | Download and hash, keeping the files, the record, going through the copies one by one, checking each by looking, collecting what failed |
+| **Each program** (a target) | Its copies, its file check, and look, put and take out |
+| **Each system** | Only where things are. That is part of a program's row, so no target asks which system it is on |
+| **`Vapor.Cli`** | The table of programs, the questions, `--in` and `--json` |
+
+### Programs are rows
+
+Two ready-made targets cover the two ways. A program is a row of facts for one of them, all in one file:
+
+```csharp
+IThemeTarget[] targets =
+[
+    new ExtensionTarget("vscode", VsCodeTheme.Check, tools,
+        new("vscode", "VS Code", Command: "code", HowToChoose: "Ctrl+K Ctrl+T")
+        {
+            Windows = [@"%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd",
+                       @"%PROGRAMFILES%\Microsoft VS Code\bin\code.cmd"],
+            Mac = ["/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"],
+        },
+        new("vscode-insiders", "VS Code Insiders", Command: "code-insiders", …)),
+
+    new FolderTarget("zed", ZedTheme.Check,
+        new("zed", "Zed", HowToChoose: "Ctrl+K Ctrl+T")
+        {
+            // The folder that shows Zed is here, and the file vapor writes.
+            Windows = new(@"%APPDATA%\Zed", @"%APPDATA%\Zed\themes\{name}.json"),
+            Linux = new("$XDG_CONFIG_HOME/zed", "$XDG_CONFIG_HOME/zed/themes/{name}.json"),
+            Mac = new("~/.config/zed", "~/.config/zed/themes/{name}.json"),
+        },
+        new("zed-flatpak", "Zed (Flatpak)", …)),
+];
+```
+
+### VS Code and Zed, question by question
+
+| Question | VS Code | Zed |
+| --- | --- | --- |
+| **The file** | One `.vsix` | One `.json` theme family, which can hold light, dark and high contrast together |
+| **Is it here?** | `code` on the PATH, then the usual places in the row | Its settings folder, which Zed makes the first time it starts |
+| **How it gets in** | `code --install-extension vscode.vsix --force`, started in the file's own folder | A copy named `vapor.vaporsoft.themes.json`, written beside and renamed, so Zed never reads half a file |
+| **Which version is there?** | `code --list-extensions --show-versions`, asked once per run | The hash of that file, compared with the files vapor keeps |
+| **Upgrade and rollback** | The same command with the other file. `--force` is what allows an older one | The other file, over it |
+| **Removal** | `code --uninstall-extension <id>` | The file goes |
+| **Restart?** | New themes should show at once. If not, restart VS Code | [An open Zed watches the folder](https://git.secluded.site/zed/commit/c4083c3cf6e603298f4048d07eb321867c4151b9). A removed theme stays in its list until it restarts |
+| **Updates by itself?** | No: [VS Code turns that off](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace) for an extension from a file, unless you turn it on | No |
+| **Other copies** | Insiders is a second copy | Stable and Preview read the same folder, so they are one. Zed from Flathub has a folder of its own |
+
+**Why look after every put.** VS Code's command can end with 0 and have done nothing. In a trial, installing an older version without `--force` did exactly that. So vapor never goes by the exit code alone.
+
+**Why Zed gets a file and not an extension.** Zed installs extensions from its own gallery and from a developer button, and a program can use neither. The one setting that installs them edits your settings file and only knows the gallery.
+
+### From the call to the result
+
+| Order | Step | If it stops here |
+| --- | --- | --- |
+| 1 | Find every copy, look what each has, and make the plan. Ask what there is to ask | Nothing has happened |
+| 2 | Download the files for the programs found, and no others. Check size and hash, then `Inspect` | Nothing has changed |
+| 3 | Keep the files in `themes/vaporsoft/themes/1.1.0/`, and write the record with the copies about to change | The next run looks at each copy and corrects the record |
+| 4 | For each copy: put, look, and note the version in the record | The same. A copy that isn't done keeps its old version |
+| 5 | Delete files that no copy has or could roll back to | The next run does it |
+
+An app is installed when its record says so, because vapor owns the folder. A theme lives in somebody else's program, so there the program has the last word. Recovery only looks and corrects the record. It never puts a theme back that you took out by hand.
+
+**What keeps it quick.** Each program is asked once per run. `vapor` on its own asks none and goes by the record. The files are small, 38 KB for VS Code today, and only the ones needed are fetched. Copies are done one after another, because running them side by side would save very little and mix up their messages.
+
+### When a program is missing or unusual
+
+| Case | What vapor does |
+| --- | --- |
+| None of the programs is here | Code 8. It names the programs the theme is for |
+| Zed is installed but was never started | It isn't found, because it has no folder yet. The message says to start it once |
+| Zed was uninstalled and left its folder | The file goes there and does no harm |
+| VS Code already had the theme, from its Marketplace | vapor says which version it found, and looks after it from then on |
+| You changed the file vapor put in Zed | It asks before it replaces or deletes the file |
+| Portable VS Code | Found if its `code` is on the PATH. Its own data folder is then used |
+| VS Code from Flathub | Not found in the first version. That package is [not from Microsoft](https://github.com/flathub/com.visualstudio.code) |
+| VS Code profiles | The theme goes into the default profile. In VS Code you can apply it to all of them |
+| Inside WSL, or in a VS Code terminal on another computer | There, `code` [installs on the far side](https://github.com/microsoft/vscode-docs/blob/main/remote-release-notes/v1_53.md), where themes don't count. vapor skips it and says to run it on the computer with the window |
+| Zed started with a data folder of your own | Not found. vapor can't know the folder |
+| A theme that needs a newer VS Code | VS Code refuses, the old version stays, and vapor shows VS Code's own message |
+
+### The next programs
+
+The contract was held against programs that work in other ways, so it isn't shaped around the first two.
+
+| Program | How a theme gets in | What it would take |
+| --- | --- | --- |
+| **VSCodium, Cursor** and others built on VS Code | The same `.vsix`, through a command of their own | One row each under `vscode`. The catalog doesn't change. Each needs a try first |
+| **Windows Terminal** | A JSON file in [a folder of its own](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions) | One row and one file check. This was tried, and is why a row gives the whole path of the file |
+| **JetBrains** | A `.jar` in [a folder for each product and version](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html), then a restart | Rows, once a row may stand for several folders |
+| **bat** | A file, then `bat cache --build` | A third class, because there is a step after the file |
+| **Obsidian** | A folder [inside each vault](https://docs.obsidian.md/Themes/App+themes/Build+a+theme) | It doesn't fit, and shouldn't be forced. A vault is like a project, so that belongs with `vapor add` |
+
+To add one: a key in the theme schema with its file ending, a row or a class, a file check, and one line that puts it in the shared test. No command, record or screen changes. An older vapor skips the new key and still updates the programs it knows.
+
+### Where to stop
+
+These would make it look more flexible and be harder to look after:
+
+- **Programs described in the catalog.** Then any catalog could name a folder to write to, or a command to run. Programs are part of vapor, and a new one comes with a new vapor.
+- **Plugins,** for the same reason as elsewhere in this design.
+- **A base class or more layers.** Two sealed classes and a list of rows are enough. A third class comes with the first program that needs it.
+- **Turning one palette into a theme for every program.** That is the themes repository's work. vapor only delivers finished files.
+- **Switching to the theme.** It means editing a settings file that is yours, holds comments and may sync to your other computers, and each program has a light and a dark choice. vapor prints the keys to press instead. If you want it later, it is a sixth method that a program may leave out.
+
+### What a theme release needs
+
+Release 1.0.0 of Vaporsoft Themes holds only the `.vsix`, so today `vapor install themes` reaches VS Code and says that Zed isn't covered yet. For Zed, a release needs two files under the same tag:
+
+- `vaporsoft-themes-<version>.vsix`, with that version inside and no code
+- `vaporsoft-themes-zed-<version>.json`, one Zed theme family with all the variants in it
+
+The names are a suggestion. The endings and what is inside are what counts.
+
+### Tried so far
+
+A throwaway program of 85 lines had the contract, both ready-made targets and one shared test. It ran on Linux with .NET 10.
+
+- **VS Code's own command code,** version 1.151 as packaged in code-server, with the real 1.0.0 theme and a made-up 1.1.0: install, the same again, upgrade, rollback and removal all passed. A broken file and one for a newer VS Code failed and left the old version in place.
+- **Zed's way,** on a plain folder and not with Zed itself: all passed, and a change by hand was noticed.
+- **Windows Terminal** as a third program took one row and one check, and passed the same test unchanged.
+- **The shared test earned its place at once:** it caught a removal that failed when the folder didn't exist yet.
 
 ## Catalog format 1
 
@@ -915,11 +1152,12 @@ Every file is JSON in UTF-8 and starts with `$schema` and `format`, which is `1`
 
 ```json
 "downloads": {
-  "vscode": { "url": "https://…/vaporsoft-themes-1.0.0.vsix", "sha256": "…", "size": 37822 }
+  "vscode": { "url": "https://…/vaporsoft-themes-1.1.0.vsix", "sha256": "…", "size": 37822 },
+  "zed": { "url": "https://…/vaporsoft-themes-zed-1.1.0.json", "sha256": "…", "size": 61204 }
 }
 ```
 
-`vscode` is the only editor in format 1.
+One file for each program: a `.vsix` for `vscode`, and a `.json` of at most 10 MB for `zed`. A version may have only one of them. Every program has the same three fields, so an older vapor skips a program it doesn't know, says so, and uses the rest.
 
 #### Web apps
 
@@ -928,7 +1166,7 @@ They have no version files, because the site always serves the newest. The brows
 ### Versions
 
 - Strict Semantic Versioning 2.0.0, in lowercase, with no `+` part and no `v`.
-- **Which one people get:** the newest stable version that isn't pulled and has a download for their computer. If there is no stable one, the newest prerelease.
+- **Which one people get:** the newest stable version that isn't pulled and has a download for their computer. If there is no stable one, the newest prerelease. A theme is chosen in the same way for each program.
 - `--pre` counts prereleases as well. Someone who has a prerelease is also offered newer prereleases.
 - An upgrade never goes back by itself, except from a pulled version, and then it asks.
 - **A published version file never changes.** A mistake is mended with a new version.
@@ -941,13 +1179,13 @@ They have no version files, because the site always serves the newest. The brows
 
 ### When the format changes
 
-Any field, kind, platform, editor or registry that is added or taken away gets a new `format` number. Old files are never converted, so vapor reads every format there has been. An old vapor skips what it doesn't know and says that a newer one can install it.
+Any field, kind, platform or registry that is added or taken away gets a new `format` number. A program for themes doesn't need one. Old files are never converted, so vapor reads every format there has been. An old vapor skips what it doesn't know and says that a newer one can install it.
 
 What vapor must refuse, and where it does so, is under Checks and sources.
 
 ## Checks and sources
 
-The design holds for all six products and for every rule in the standard. The walk-through led to the five clarifications now in the standard. What is still unproven is mostly Windows and macOS, and is listed below.
+The design holds for all six products and for every rule in the standard. The walk-through led to the five clarifications now in the standard. Themes for several programs were added on December 28, 2026, and tried in a small throwaway program. What is still unproven is mostly Windows and macOS, and is listed below.
 
 ### The six products
 
@@ -959,7 +1197,7 @@ Walked through on paper, with the real release files opened on December 27, 2026
 | **crispr** 0.1.0, Windows | 154 MB, unpacked 383 MB. The command `crispr` | The same. `crispr-out` is linked into both | `crispr-out` stays | Its zip has names with `\` and no inner folder. The longest path fits well within Windows' limit. On Linux and macOS it is code 3, with "Windows x64 only" |
 | **akira** 1.0.0-beta | Asks which of four packages, then runs `dotnet` | `vapor add akira` again | The `dotnet` line to paste | There is no stable version, so people get the beta. The exact version is always passed, so `dotnet` accepts it |
 | **design-system** 0.9.0-alpha | In an npm project there is one package and no question. In a .NET project it asks: avalonia, wpf or winui | `vapor add design-system` again | The `npm` or `dotnet` line | A folder with both kinds of project gets one question with all four |
-| **themes** 1.0.0 | 38 KB, handed to VS Code | The new file is handed over | VS Code uninstalls it | The extension's id is only inside the file. VS Code may update the extension by itself, so vapor asks VS Code what is there |
+| **themes** 1.0.0 | 38 KB, handed to VS Code. No file for Zed yet | The new file is handed over | VS Code uninstalls it | The extension's id is only inside the file. It holds six themes and no code, so it passes the new rule. VS Code's exit code can't be trusted alone, so vapor asks what is there |
 | **kata** | The browser asks, and vapor waits for it | Nothing to do | The browser asks | vapor keeps no record. As the standard says, Safari can't be checked |
 
 **On Linux,** nfty's own shortcut file names its window, so the desktop can match the open app to its icon. vapor writes the same line, with the program's file name. nfty also needs a few X11 libraries that a server may lack. Format 1 can't say so, so vapor can't warn.
@@ -980,6 +1218,7 @@ Walked through on paper, with the real release files opened on December 27, 2026
 | More than 4 GB or 100,000 entries | `Unpacking`: counted while writing | Hostile archives, with a lower limit |
 | Missing programs, or a kept folder in the archive | `Kinds/App`, before the switch | Hostile archives |
 | Running anything from the product | Nothing does. `Process` is banned outside `Tools`, and npm gets `--ignore-scripts` | Banned calls |
+| An extension that is more than a theme, or a Zed file that Zed would ignore | `Safety`: checked before the file goes anywhere | Contract files, and tried with the real extension with code added |
 | Programs named with `.exe`, `.cmd` and the like | `Catalog` | Contract files |
 | A command that is taken, or `vapor` and `vaporsoft` | `Plans`: asked before the download | Unit tests |
 | Administrator rights | Every path is in the person's own folders | End to end, as a normal user |
@@ -992,7 +1231,9 @@ The real files of nfty, crispr and the themes pass the archive rules: no links, 
 
 - **Nothing ran on Windows or macOS.** That covers the launcher and Ctrl+C, junctions, the PATH message, shortcuts with an application id, and pins.
 - **Nothing was built with .NET 11.** Only the .NET 10 tools were at hand. The C# 15 examples follow Microsoft's documentation and were not compiled.
-- **The commands of VS Code were not run.** The npm line was run with another small package, and the `dotnet` line too.
+- **VS Code itself was not run.** Its extension commands were, on Linux, in the server build that code-server packages. The desktop `code` on each system, `code.cmd` on Windows, WSL and whether a theme shows at once are still to try. The npm line was run with another small package, and the `dotnet` line too.
+- **Zed was not run.** Its folders and its watching of them come from its documentation and source, partly from an older copy. The Zed documentation itself only promises a new theme after the next start.
+- **The later programs** for themes were only read about, apart from the shape of Windows Terminal's file.
 - **Kata in a real browser** is still to try, as the catalog's own notes say.
 - **Antivirus.** Small unsigned launchers copied under many names can look suspicious. Try it early, in step 2.
 - **SmartScreen** after the PowerShell install line: whether it warns was not seen.
@@ -1000,7 +1241,7 @@ The real files of nfty, crispr and the themes pass the archive rules: no links, 
 
 ### Sources
 
-Pages read on December 27, 2026, some of them as copies stored earlier in the month or autumn.
+Pages read on December 27 and 28, 2026, some of them as copies stored earlier in the month or autumn.
 
 **.NET**
 
@@ -1025,5 +1266,8 @@ Pages read on December 27, 2026, some of them as copies stored earlier in the mo
 
 - [Spectre.Console 0.50](https://spectreconsole.net/blog/2025-04-08-spectre-console-0-50-released), [Spectre.Console.Cli and AOT](https://github.com/spectreconsole/spectre.console.cli/blob/main/_autodocs/api-reference/command-app.md), [Polly](https://github.com/app-vnext/polly/blob/main/AGENTS.md), [xUnit.net and AOT](https://xunit.net/docs/getting-started/v3/native-aot)
 - [npm 12 and install scripts](https://github.blog/changelog/2026-06-09-upcoming-breaking-changes-for-npm-v12/), [VS Code's command line](https://code.visualstudio.com/docs/configure/command-line.md)
+- VS Code: [extensions from a file](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace), [what an extension can hold](https://code.visualstudio.com/api/references/extension-manifest), [portable mode](https://github.com/microsoft/vscode-docs/blob/main/docs/setup/portable.md), [WSL](https://github.com/microsoft/vscode-docs/blob/main/docs/remote/wsl.md)
+- Zed: [themes](https://zed.dev/docs/themes), [command line](https://zed.dev/docs/reference/cli), [extensions](https://zed.dev/docs/extensions/installing-extensions), [its folders in the source](https://github.com/zed-industries/zed/blob/main/crates/paths/src/paths.rs), [the theme schema](https://zed.dev/schema/themes/v0.2.0.json), [the Flathub folder](https://github.com/zed-industries/zed/issues/28944)
+- Other programs for themes: [Windows Terminal](https://learn.microsoft.com/en-us/windows/terminal/json-fragment-extensions), [JetBrains folders](https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html), [Obsidian](https://docs.obsidian.md/Themes/App+themes/Build+a+theme)
 - [Code signing on Windows](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options), [application ids on the taskbar](https://learn.microsoft.com/windows/win32/shell/appids), [Apple on downloaded programs](https://developer.apple.com/forums/thread/706442)
 - GitHub: [build machines](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [build statements](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations), [releases that can't change](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity)
