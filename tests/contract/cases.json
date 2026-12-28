@@ -1,0 +1,947 @@
+[
+  {
+    "folder": "not-json",
+    "reason": "not JSON",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "is not JSON",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-comment",
+    "reason": "a comment",
+    "path": "packages/tool/about.json",
+    "catalog": "is not JSON",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-name-that-is-there-twice",
+    "reason": "a name that is there twice",
+    "path": "packages/tool/about.json",
+    "catalog": "name twice",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "windows-line-ends",
+    "reason": "Windows line ends",
+    "path": "packages/tool/about.json",
+    "catalog": "laid out",
+    "vapor": "accept"
+  },
+  {
+    "folder": "a-byte-order-mark",
+    "reason": "a byte order mark",
+    "path": "packages/tool/about.json",
+    "catalog": "is not JSON|laid out",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-newer-format",
+    "reason": "a newer format",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "format must be equal to constant",
+    "vapor": "skip-format"
+  },
+  {
+    "folder": "no-format",
+    "reason": "no format",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "required property 'format'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-field-nobody-knows",
+    "reason": "a field nobody knows",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "additional properties \\(postinstall\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "the-wrong-schema",
+    "reason": "the wrong schema",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "\\$schema must be",
+    "vapor": "accept"
+  },
+  {
+    "folder": "no-catalog-json",
+    "reason": "no catalog.json",
+    "path": "catalog.json",
+    "catalog": "catalog\\.json: is missing",
+    "vapor": "stop"
+  },
+  {
+    "folder": "a-catalog-name-with-a-slash",
+    "reason": "a catalog name with a slash",
+    "path": "catalog.json",
+    "catalog": "name must match",
+    "vapor": "stop"
+  },
+  {
+    "folder": "a-stray-file",
+    "reason": "a stray file",
+    "path": "packages/tool/install.ps1",
+    "catalog": "only about\\.json and version files",
+    "vapor": "ignore"
+  },
+  {
+    "folder": "a-file-beside-the-products",
+    "reason": "a file beside the products",
+    "path": "packages/notes.md",
+    "catalog": "only folders belong here",
+    "vapor": "ignore"
+  },
+  {
+    "folder": "an-id-that-is-not-the-folder",
+    "reason": "an id that is not the folder",
+    "path": "packages/tool/about.json",
+    "catalog": "id is other, but the folder is tool",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-id-in-capitals",
+    "reason": "an id in capitals",
+    "path": "packages/tool/about.json",
+    "catalog": "id must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-folder-that-windows-does-not-allow",
+    "reason": "a folder that Windows does not allow",
+    "path": "packages/con",
+    "catalog": "Windows does not allow",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-kind-nobody-knows",
+    "reason": "a kind nobody knows",
+    "path": "packages/tool/about.json",
+    "catalog": "kind must be equal to one of",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "the-wrong-kind",
+    "reason": "the wrong kind",
+    "path": "packages/tool/1.10.0.json",
+    "catalog": "required property 'packages'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "no-license",
+    "reason": "no license",
+    "path": "packages/tool/about.json",
+    "catalog": "required property 'license'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-summary-that-repaints-the-terminal",
+    "reason": "a summary that repaints the terminal",
+    "path": "packages/tool/about.json",
+    "catalog": "summary must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-summary-with-an-arabic-letter-mark",
+    "reason": "a summary with an Arabic letter mark",
+    "path": "packages/tool/about.json",
+    "catalog": "summary must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-shortcut-that-runs-backwards",
+    "reason": "a shortcut that runs backwards",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "shortcuts",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-address-with-a-letter-that-only-looks-right",
+    "reason": "an address with a letter that only looks right",
+    "path": "packages/tool/about.json",
+    "catalog": "homepage must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-summary-that-runs-backwards",
+    "reason": "a summary that runs backwards",
+    "path": "packages/tool/about.json",
+    "catalog": "summary must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-summary-that-is-too-long",
+    "reason": "a summary that is too long",
+    "path": "packages/tool/about.json",
+    "catalog": "summary must NOT have more than 100",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-homepage-without-https",
+    "reason": "a homepage without https",
+    "path": "packages/tool/about.json",
+    "catalog": "homepage must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-homepage-that-runs-code",
+    "reason": "a homepage that runs code",
+    "path": "packages/tool/about.json",
+    "catalog": "homepage must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-app-with-a-url",
+    "reason": "an app with a url",
+    "path": "packages/tool/about.json",
+    "catalog": "url boolean schema is false",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-product-without-a-url",
+    "reason": "a web product without a url",
+    "path": "packages/site/about.json",
+    "catalog": "required property 'url'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-product-with-a-version",
+    "reason": "a web product with a version",
+    "path": "packages/site/1.0.0.json",
+    "catalog": "a web product has no versions",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-app-that-is-also-a-web-app",
+    "reason": "an app that is also a web app",
+    "path": "packages/tool/about.json",
+    "catalog": "pwa boolean schema is false",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-app-without-its-id",
+    "reason": "a web app without its id",
+    "path": "packages/site/about.json",
+    "catalog": "pwa must have required property 'id'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-app-of-another-site",
+    "reason": "a web app of another site",
+    "path": "packages/site/about.json",
+    "catalog": "pwa > manifest is on another site",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-app-id-the-browser-writes-another-way",
+    "reason": "a web app id the browser writes another way",
+    "path": "packages/site/about.json",
+    "catalog": "pwa > id must be written as the browser writes it.*https:\\/\\/example\\.com\\/$",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-app-id-with-a",
+    "reason": "a web app id with a #",
+    "path": "packages/site/about.json",
+    "catalog": "without a #: https:\\/\\/example\\.com\\/$",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-pulled-version-that-is-not-there",
+    "reason": "a pulled version that is not there",
+    "path": "packages/tool/about.json",
+    "catalog": "pulled names 9\\.9\\.9",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-pulled-version-without-a-reason",
+    "reason": "a pulled version without a reason",
+    "path": "packages/tool/about.json",
+    "catalog": "pulled > 1\\.2\\.0 must NOT have fewer",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-app-without-a-version",
+    "reason": "an app without a version",
+    "path": "packages/tool",
+    "catalog": "has no version",
+    "vapor": "no-versions"
+  },
+  {
+    "folder": "a-version-that-is-not-the-file-name",
+    "reason": "a version that is not the file name",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version is 1\\.2\\.1, but the file is",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-prefix",
+    "reason": "the version \"v1.2.0\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-short",
+    "reason": "the version \"1.2\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-extra",
+    "reason": "the version \"1.2.0.0\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-leading-zero",
+    "reason": "the version \"01.2.0\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-empty-label",
+    "reason": "the version \"1.2.0-\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-numeric-leading-zero",
+    "reason": "the version \"1.2.0-01\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-empty-part",
+    "reason": "the version \"1.2.0-a..b\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-build",
+    "reason": "the version \"1.2.0+build\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-uppercase",
+    "reason": "the version \"1.2.0-Beta\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-space",
+    "reason": "the version \"1.2.0 \"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-word",
+    "reason": "the version \"latest\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-newline",
+    "reason": "the version \"1.2.0\\n\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "version-non-ascii",
+    "reason": "the version \"١.2.0\"",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-download-without-https",
+    "reason": "a download without https",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "url must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-download-with-a-sign-in-in-it",
+    "reason": "a download with a sign-in in it",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "url must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-installer",
+    "reason": "an installer",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "url must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-download-of-another-release",
+    "reason": "a download of another release",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "is from release v1\\.1\\.0",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "no-hash",
+    "reason": "no hash",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "required property 'sha256'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-hash-that-is-cut-short",
+    "reason": "a hash that is cut short",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "sha256 must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-size-of-nothing",
+    "reason": "a size of nothing",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "size must be >= 1",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-platform-nobody-knows",
+    "reason": "a platform nobody knows",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "additional properties \\(windows\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-app-nobody-can-start",
+    "reason": "an app nobody can start",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "needs commands or shortcuts",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-outside-the-product",
+    "reason": "a program outside the product",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "commands > tool must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-at-a-fixed-place",
+    "reason": "a program at a fixed place",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "commands > tool must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-on-a-drive",
+    "reason": "a program on a drive",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "commands > tool must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-script-as-a-program",
+    "reason": "a script as a program",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "never a script",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-with-exe",
+    "reason": "a program with .exe",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "without its \\.exe",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-command-with-a-space",
+    "reason": "a command with a space",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "commands property name must be valid|must match pattern",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-command-of-another-product",
+    "reason": "a command of another product",
+    "path": "packages/tool/1.10.0.json",
+    "catalog": "the command tool already belongs to other",
+    "vapor": "check-on-install"
+  },
+  {
+    "folder": "the-command-vapor",
+    "reason": "the command vapor",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "vapor's own",
+    "vapor": "check-on-install"
+  },
+  {
+    "folder": "a-shortcut-that-climbs-out",
+    "reason": "a shortcut that climbs out",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "shortcuts",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "keeping-everything",
+    "reason": "keeping everything",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "keep > 0 must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "keeping-a-folder-with-the-program-in-it",
+    "reason": "keeping a folder with the program in it",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "keep bin holds a program",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "keeping-a-folder-twice",
+    "reason": "keeping a folder twice",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "is inside another folder",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-registry-nobody-knows",
+    "reason": "a registry nobody knows",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "registry must be equal to one of",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-package-name-that-is-an-option",
+    "reason": "a package name that is an option",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "name must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-npm-name-that-is-an-option",
+    "reason": "an npm name that is an option",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "name must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "two-packages-and-no-way-to-choose",
+    "reason": "two packages and no way to choose",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "every package needs a for",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "two-packages-for-the-same-thing",
+    "reason": "two packages for the same thing",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "the same for",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-nobody-knows",
+    "reason": "a program nobody knows",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "additional properties \\(emacs\\)",
+    "vapor": "skip-program"
+  },
+  {
+    "folder": "a-theme-that-is-not-an-extension",
+    "reason": "a theme that is not an extension",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "vscode > url must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-zed-theme-that-is-an-extension",
+    "reason": "a Zed theme that is an extension",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "zed > url must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-zed-theme-that-is-far-too-big",
+    "reason": "a Zed theme that is far too big",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "zed > size must be <= 10485760",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-theme-for-no-program",
+    "reason": "a theme for no program",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "downloads must NOT have fewer than 1",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-newer-catalog-format",
+    "reason": "a newer catalog format",
+    "path": "catalog.json",
+    "catalog": "format must be equal to constant",
+    "vapor": "update"
+  },
+  {
+    "folder": "a-newer-product-format",
+    "reason": "a newer product format",
+    "path": "packages/tool/about.json",
+    "catalog": "format must be equal to constant",
+    "vapor": "skip-format"
+  },
+  {
+    "folder": "a-newer-version-format-with-future-fields",
+    "reason": "a newer version format with future fields",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "format must be equal to constant",
+    "vapor": "skip-format"
+  },
+  {
+    "folder": "a-null-format",
+    "reason": "a null format",
+    "path": "catalog.json",
+    "catalog": "format must be equal to constant",
+    "vapor": "stop"
+  },
+  {
+    "folder": "a-fractional-format",
+    "reason": "a fractional format",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "format must be equal to constant",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "no-catalog-title",
+    "reason": "no catalog title",
+    "path": "catalog.json",
+    "catalog": "required property 'title'",
+    "vapor": "stop"
+  },
+  {
+    "folder": "an-empty-title",
+    "reason": "an empty title",
+    "path": "catalog.json",
+    "catalog": "title must NOT have fewer",
+    "vapor": "stop"
+  },
+  {
+    "folder": "a-catalog-with-a-control-character",
+    "reason": "a catalog with a control character",
+    "path": "catalog.json",
+    "catalog": "title must match",
+    "vapor": "stop"
+  },
+  {
+    "folder": "an-unknown-catalog-field",
+    "reason": "an unknown catalog field",
+    "path": "catalog.json",
+    "catalog": "additional properties \\(unknown\\)",
+    "vapor": "stop"
+  },
+  {
+    "folder": "a-null-homepage",
+    "reason": "a null homepage",
+    "path": "packages/tool/about.json",
+    "catalog": "homepage must be string",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "no-schema",
+    "reason": "no schema",
+    "path": "packages/tool/about.json",
+    "catalog": "\\$schema must be",
+    "vapor": "accept"
+  },
+  {
+    "folder": "a-null-publisher",
+    "reason": "a null publisher",
+    "path": "packages/tool/about.json",
+    "catalog": "publisher must be string",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-name-with-leading-whitespace",
+    "reason": "a name with leading whitespace",
+    "path": "packages/tool/about.json",
+    "catalog": "name must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-name-with-trailing-whitespace",
+    "reason": "a name with trailing whitespace",
+    "path": "packages/tool/about.json",
+    "catalog": "name must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-name-that-is-too-long",
+    "reason": "a name that is too long",
+    "path": "packages/tool/about.json",
+    "catalog": "name must NOT have more",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-id-that-is-too-long",
+    "reason": "an id that is too long",
+    "path": "packages/tool/about.json",
+    "catalog": "id must NOT have more",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-unknown-product-field",
+    "reason": "an unknown product field",
+    "path": "packages/tool/about.json",
+    "catalog": "additional properties \\(unknown\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-pulled-version-on-a-web-product",
+    "reason": "a pulled version on a web product",
+    "path": "packages/site/about.json",
+    "catalog": "pulled boolean schema is false",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-pulled-version-with-an-invalid-number",
+    "reason": "a pulled version with an invalid number",
+    "path": "packages/tool/about.json",
+    "catalog": "must match pattern",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-reason-with-a-direction-mark",
+    "reason": "a reason with a direction mark",
+    "path": "packages/tool/about.json",
+    "catalog": "pulled > 1\\.10\\.0 must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-web-app-id-on-another-site",
+    "reason": "a web app id on another site",
+    "path": "packages/site/about.json",
+    "catalog": "pwa > id is on another site",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-extra-field-in-a-web-app",
+    "reason": "an extra field in a web app",
+    "path": "packages/site/about.json",
+    "catalog": "additional properties \\(icon\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-missing-web-app-manifest",
+    "reason": "a missing web app manifest",
+    "path": "packages/site/about.json",
+    "catalog": "required property 'manifest'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-version-that-is-too-long",
+    "reason": "a version that is too long",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "version must NOT have more",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-missing-version",
+    "reason": "a missing version",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "required property 'version'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-missing-download",
+    "reason": "a missing download",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "required property 'downloads'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "no-platforms",
+    "reason": "no platforms",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "downloads must NOT have fewer",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-extra-download-field",
+    "reason": "an extra download field",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "additional properties \\(run\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-uppercase-hash",
+    "reason": "an uppercase hash",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "sha256 must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-fractional-size",
+    "reason": "a fractional size",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "size must be integer",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-download-over-two-gib",
+    "reason": "a download over two GiB",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "size must be <=",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-folder-that-climbs-out",
+    "reason": "a folder that climbs out",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "folder must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-unsafe-folder-name",
+    "reason": "an unsafe folder name",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "Windows does not allow",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-with-a-trailing-dot",
+    "reason": "a program with a trailing dot",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "Windows does not allow",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-program-with-a-backslash",
+    "reason": "a program with a backslash",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "commands > tool must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-shortcut-with-a-reserved-name",
+    "reason": "a shortcut with a reserved name",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "Windows does not allow",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-empty-command-map",
+    "reason": "an empty command map",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "commands must NOT have fewer",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-empty-keep-list",
+    "reason": "an empty keep list",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "keep must NOT have fewer",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-duplicate-keep-folder",
+    "reason": "a duplicate keep folder",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "duplicate items",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-empty-package-list",
+    "reason": "an empty package list",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "packages must NOT have fewer",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-duplicate-package",
+    "reason": "a duplicate package",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "duplicate items",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "an-invalid-package-label",
+    "reason": "an invalid package label",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "for must match",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-package-without-a-name",
+    "reason": "a package without a name",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "required property 'name'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-package-with-an-extra-field",
+    "reason": "a package with an extra field",
+    "path": "packages/lib/0.3.0-beta.2.json",
+    "catalog": "additional properties \\(version\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-theme-with-a-folder",
+    "reason": "a theme with a folder",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "additional properties \\(folder\\)",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-theme-without-a-hash",
+    "reason": "a theme without a hash",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "required property 'sha256'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-theme-without-a-size",
+    "reason": "a theme without a size",
+    "path": "packages/skin/1.0.0.json",
+    "catalog": "required property 'size'",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-trailing-comma",
+    "reason": "a trailing comma",
+    "path": "packages/tool/about.json",
+    "catalog": "is not JSON",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-repeated-platform",
+    "reason": "a repeated platform",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "name twice",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-repeated-command",
+    "reason": "a repeated command",
+    "path": "packages/tool/1.2.0.json",
+    "catalog": "name twice",
+    "vapor": "refuse"
+  },
+  {
+    "folder": "a-repeated-format",
+    "reason": "a repeated format",
+    "path": "catalog.json",
+    "catalog": "name twice",
+    "vapor": "stop"
+  },
+  {
+    "folder": "a-missing-product-description",
+    "reason": "a missing product description",
+    "path": "packages/tool/about.json",
+    "catalog": "is missing",
+    "vapor": "skip-product"
+  }
+]

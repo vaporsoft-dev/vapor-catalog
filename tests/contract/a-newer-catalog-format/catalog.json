@@ -1,0 +1,7 @@
+{
+  "$schema": "schema/catalog.v1.json",
+  "format": 2,
+  "name": "example",
+  "title": "Example",
+  "future": true
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/theme.v1.json",
+  "format": 1,
+  "version": "1.0.0",
+  "downloads": {
+    "vscode": {
+      "url": "https://example.com/skin-1.0.0.vsix",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 10
+    },
+    "zed": {
+      "url": "https://example.com/skin-zed-1.0.0.json",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 10,
+      "folder": "theme"
+    }
+  }
+}
