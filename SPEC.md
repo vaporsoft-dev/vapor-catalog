@@ -4,7 +4,7 @@ A catalog is a folder of JSON files that says what `vapor` can install and where
 
 "A client" is any program that installs from a catalog, `vapor` first of all.
 
-Vaporsoft's own catalog is <https://github.com/vaporsoft-dev/vapor-catalog>, this repository. It belongs to the organization, and its address is built into every `vapor`, so it never changes. The code of `vapor` is somewhere else: <https://github.com/corderro-artz/vapor>.
+Vaporsoft's own catalog is <https://github.com/vaporsoft-dev/vapor-catalog>, this repository. It belongs to the organization, and its address is built into every `vapor`, so it never changes. The code of `vapor` is somewhere else: <https://github.com/vaporsoft-dev/vapor>.
 
 ## Layout
 

@@ -47,11 +47,9 @@ Pull requests that a workflow opens with GitHub's own token wait for someone to 
 
 If that becomes a chore, a small GitHub App can open the pull requests instead. CI then starts by itself, and the pull request can merge itself once CI passes.
 
-## Two owners
+## No shared secrets
 
-The catalog is in the `vaporsoft-dev` organization. Most products, `vapor` among them, are in the personal account `corderro-artz`. That works without any secret going from one to the other, because the workflow only reads public releases and only writes to its own repository. A product has to be public before the catalog can list it.
-
-GitHub's tokens and secrets stop at that border: an organization's secrets don't reach a personal repository, and a fine-grained token belongs to one owner.
+The catalog and the products are separate repositories of the `vaporsoft-dev` organization. The products moved there from the personal account `corderro-artz` on December 30, 2026, and GitHub forwards the old addresses that published version files hold. No secret goes from one repository to another, because the workflow only reads public releases and only writes to its own repository. A product has to be public before the catalog can list it.
 
 ## A faster way, if it is ever needed
 
