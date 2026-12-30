@@ -2,6 +2,10 @@
 
 Versions count the standard, the schemas and the checks. Adding a product or a new version of one doesn't raise them.
 
+## 0.2.1-alpha
+
+- The standard, the documents and the products' `repo` lines name the products' new home in `vaporsoft-dev`. Published version files keep the addresses they were published with, and GitHub forwards those.
+
 ## 0.2.0-alpha
 
 - Shared catalog checks in `tests/contract` give vapor and this repository the same sample and 135 cases, with the reason and expected result for each reader.

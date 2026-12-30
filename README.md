@@ -4,7 +4,7 @@ The list of products that `vapor`, Vaporsoft's package manager, can install: wha
 
 [SPEC.md](SPEC.md) is the standard: every field and every rule. [docs/decisions.md](docs/decisions.md) says why it is the way it is, [docs/web-apps.md](docs/web-apps.md) what browsers allow, and [docs/releases.md](docs/releases.md) is the plan for adding releases by themselves.
 
-`vapor` itself, its design and its code, is in [corderro-artz/vapor](https://github.com/corderro-artz/vapor).
+`vapor` itself, its design and its code, is in [vaporsoft-dev/vapor](https://github.com/vaporsoft-dev/vapor).
 
 The products are in [packages/](packages): nfty, crispr, Akira, the design system, the themes and Kata.
 

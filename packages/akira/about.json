@@ -7,6 +7,6 @@
   "summary": "The hardware and software state of a machine, as one .NET object",
   "publisher": "Vaporsoft",
   "license": "MIT",
-  "repo": "https://github.com/corderro-artz/akira",
+  "repo": "https://github.com/vaporsoft-dev/akira",
   "homepage": "https://www.vaporsoft.dev/akira/"
 }

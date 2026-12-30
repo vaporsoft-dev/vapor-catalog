@@ -7,6 +7,6 @@
   "summary": "Lossless SVG to PNG, rasterized by a real browser engine",
   "publisher": "Vaporsoft",
   "license": "MIT",
-  "repo": "https://github.com/corderro-artz/crispr",
+  "repo": "https://github.com/vaporsoft-dev/crispr",
   "homepage": "https://www.vaporsoft.dev/crispr/"
 }
